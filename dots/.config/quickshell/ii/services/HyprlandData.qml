@@ -89,8 +89,14 @@ Singleton {
         function onRawEvent(event) {
             // console.log("Hyprland raw event:", event.name);
             if (["openlayer", "closelayer", "screencast"].includes(event.name)) return;
-            updateAll()
+            updateDebounce.restart() // una ráfaga de eventos (cambio de espacio, foco...) = un solo refresco, no uno por evento
         }
+    }
+
+    Timer {
+        id: updateDebounce
+        interval: 50
+        onTriggered: root.updateAll()
     }
 
     Process {
