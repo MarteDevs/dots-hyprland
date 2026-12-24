@@ -34,21 +34,20 @@ ContentPage {
         onClicked: {
             Quickshell.execDetached(["bash", "-c", `${Directories.wallpaperSwitchScriptPath} --mode ${dark ? "dark" : "light"} --noswitch`]);
         }
+        // Icono junto al texto: con 4 botones de fondo a la izquierda no cabe en vertical.
+        implicitHeight: 35
         contentItem: Item {
-            anchors.centerIn: parent
-            ColumnLayout {
+            RowLayout {
                 anchors.centerIn: parent
-                spacing: 0
+                spacing: 6
                 MaterialSymbol {
-                    Layout.alignment: Qt.AlignHCenter
-                    iconSize: 30
+                    iconSize: 20
                     text: dark ? "dark_mode" : "light_mode"
                     color: smallLightDarkPreferenceButton.colText
                 }
                 StyledText {
-                    Layout.alignment: Qt.AlignHCenter
                     text: dark ? Translation.tr("Dark") : Translation.tr("Light")
-                    font.pixelSize: Appearance.font.pixelSize.smaller
+                    font.pixelSize: Appearance.font.pixelSize.small
                     color: smallLightDarkPreferenceButton.colText
                 }
             }
@@ -99,6 +98,21 @@ ContentPage {
                     }
                     StyledToolTip {
                         text: Translation.tr("Random SFW Anime wallpaper from Konachan\nImage is saved to ~/Pictures/Wallpapers")
+                    }
+                }
+                RippleButtonWithIcon {
+                    enabled: !randomWallProc.running
+                    visible: Config.options.policies.weeb === 1
+                    Layout.fillWidth: true
+                    buttonRadius: Appearance.rounding.small
+                    materialIcon: "ifl"
+                    mainText: randomWallProc.running ? Translation.tr("Be patient...") : Translation.tr("Random: Danbooru")
+                    onClicked: {
+                        randomWallProc.scriptPath = `${Directories.scriptPath}/colors/random/random_danbooru_wall.sh`;
+                        randomWallProc.running = true;
+                    }
+                    StyledToolTip {
+                        text: Translation.tr("Random general-rating wallpaper from Danbooru\nLandscape, at least 1920 px wide\nImage is saved to ~/Pictures/Wallpapers")
                     }
                 }
                 RippleButtonWithIcon {
