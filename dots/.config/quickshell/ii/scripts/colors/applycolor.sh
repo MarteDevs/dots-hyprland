@@ -35,11 +35,21 @@ apply_kitty() {
   fi
   # Copy template
   mkdir -p "$STATE_DIR"/user/generated/terminal
-  cp "$SCRIPT_DIR/terminal/kitty-theme.conf" "$STATE_DIR"/user/generated/terminal/kitty-theme.conf
+  # Se rellena aparte y se pone en su sitio ya completo: kitty nunca lo lee a medias
+  local destino="$STATE_DIR/user/generated/terminal/kitty-theme.conf" tmp
+  tmp=$(mktemp "$destino.XXXXXX") || return
+  cat "$SCRIPT_DIR/terminal/kitty-theme.conf" > "$tmp"
   # Apply colors
   for i in "${!colorlist[@]}"; do
-    sed -i "s/${colorlist[$i]} #/${colorvalues[$i]#\#}/g" "$STATE_DIR"/user/generated/terminal/kitty-theme.conf
+    sed -i "s/${colorlist[$i]} #/${colorvalues[$i]#\#}/g" "$tmp"
   done
+  # Si faltan colores (otro cambio de fondo en curso), se conserva el tema anterior
+  if [ ! -s "$tmp" ] || grep -q '\$' "$tmp"; then
+    rm -f "$tmp"
+    return
+  fi
+  chmod 644 "$tmp"
+  mv -f "$tmp" "$destino"
 
   # Reload
   if ! pgrep -f kitty >/dev/null; then
