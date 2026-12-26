@@ -2,16 +2,15 @@ pragma Singleton
 import qs.modules.common
 import QtQuick
 import Quickshell
-import Quickshell.Wayland
+import Quickshell.Io
 
 /**
- * A nice wrapper for date and time strings.
+ * Keeps the system from suspending on idle or lid close.
  */
 Singleton {
     id: root
 
-    property alias inhibit: idleInhibitor.enabled
-    inhibit: false
+    property bool inhibit: false
 
     Connections {
         target: Persistent
@@ -33,23 +32,10 @@ Singleton {
         Persistent.states.idle.inhibit = root.inhibit;
     }
 
-    IdleInhibitor {
-        id: idleInhibitor
-        window: PanelWindow {
-            // Inhibitor requires a "visible" surface
-            // Actually not lol
-            implicitWidth: 0
-            implicitHeight: 0
-            color: "transparent"
-            // Just in case...
-            anchors {
-                right: true
-                bottom: true
-            }
-            // Make it not interactable
-            mask: Region {
-                item: null
-            }
-        }
+    // Only blocks lid suspend. hypridle.conf looks for this lock by its name to skip idle suspend.
+    // Locking, screen off, manual suspend and critical battery suspend keep working.
+    Process {
+        running: root.inhibit
+        command: ["systemd-inhibit", "--what=handle-lid-switch", "--who=mantener-activo", "--why=Mantener el sistema activo", "sleep", "infinity"]
     }
 }
