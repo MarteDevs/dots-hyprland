@@ -614,4 +614,34 @@ ContentPage {
             }
         }
     }
+
+    ContentSection {
+        icon: "widgets"
+        title: Translation.tr("Widgets: Resources, Pomodoro, To Do")
+
+        ConfigSwitch {
+            buttonIcon: "memory"
+            text: Translation.tr("System")
+            checked: Config.options.background.widgets.resources.enable
+            onCheckedChanged: {
+                Config.options.background.widgets.resources.enable = checked;
+            }
+        }
+        ConfigSwitch {
+            buttonIcon: "timer"
+            text: Translation.tr("Pomodoro")
+            checked: Config.options.background.widgets.pomodoro.enable
+            onCheckedChanged: {
+                Config.options.background.widgets.pomodoro.enable = checked;
+            }
+        }
+        ConfigSwitch {
+            buttonIcon: "checklist"
+            text: Translation.tr("To Do")
+            checked: Config.options.background.widgets.todo.enable
+            onCheckedChanged: {
+                Config.options.background.widgets.todo.enable = checked;
+            }
+        }
+    }
 }

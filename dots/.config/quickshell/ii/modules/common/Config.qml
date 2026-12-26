@@ -209,6 +209,24 @@ Singleton {
                         property real x: 400
                         property real y: 100
                     }
+                    property JsonObject resources: JsonObject {
+                        property bool enable: false
+                        property string placementStrategy: "free" // "free", "leastBusy", "mostBusy"
+                        property real x: 1500
+                        property real y: 64
+                    }
+                    property JsonObject pomodoro: JsonObject {
+                        property bool enable: false
+                        property string placementStrategy: "free" // "free", "leastBusy", "mostBusy"
+                        property real x: 1500
+                        property real y: 176
+                    }
+                    property JsonObject todo: JsonObject {
+                        property bool enable: false
+                        property string placementStrategy: "free" // "free", "leastBusy", "mostBusy"
+                        property real x: 1500
+                        property real y: 545
+                    }
                 }
                 property string wallpaperPath: ""
                 property string thumbnailPath: ""

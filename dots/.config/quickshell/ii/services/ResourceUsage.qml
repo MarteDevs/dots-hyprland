@@ -20,6 +20,7 @@ Singleton {
 	property real swapUsed: swapTotal - swapFree
     property real swapUsedPercentage: swapTotal > 0 ? (swapUsed / swapTotal) : 0
     property real cpuUsage: 0
+    property real cpuTemperature: 0 // °C, 0 when there is no known sensor
     property var previousCpuStats
 
     property string maxAvailableMemoryString: kbToGbString(ResourceUsage.memoryTotal)
@@ -67,6 +68,10 @@ Singleton {
             // Reload files
             fileMeminfo.reload()
             fileStat.reload()
+            if (fileCpuTemp.path != "") {
+                fileCpuTemp.reload()
+                cpuTemperature = (Number(fileCpuTemp.text()) || 0) / 1000
+            }
 
             // Parse memory and swap usage
             const textMeminfo = fileMeminfo.text()
@@ -99,6 +104,18 @@ Singleton {
 
 	FileView { id: fileMeminfo; path: "/proc/meminfo" }
     FileView { id: fileStat; path: "/proc/stat" }
+    FileView { id: fileCpuTemp }
+
+    Process { // hwmon numbers change between boots, so look the CPU sensor up by name
+        command: ["bash", "-c", "grep -lxE 'k10temp|zenpower|coretemp' /sys/class/hwmon/hwmon*/name | head -n1"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const namePath = this.text.trim()
+                if (namePath.length > 0) fileCpuTemp.path = namePath.replace(/name$/, "temp1_input")
+            }
+        }
+    }
 
     Process {
         id: findCpuMaxFreqProc

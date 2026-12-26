@@ -18,8 +18,9 @@ AbstractWidget {
     property bool visibleWhenLocked: false
     property var configEntry: Config.options.background.widgets[configEntryName]
     property string placementStrategy: configEntry.placementStrategy
-    property real targetX: Math.max(0, Math.min(configEntry.x, scaledScreenWidth - width))
-    property real targetY : Math.max(0, Math.min(configEntry.y, scaledScreenHeight - height))
+    readonly property real edgeMargin: 24 // Screens can differ in size, keep the widget off the right/bottom edge
+    property real targetX: Math.max(0, Math.min(configEntry.x, scaledScreenWidth - width - edgeMargin))
+    property real targetY : Math.max(0, Math.min(configEntry.y, scaledScreenHeight - height - edgeMargin))
     x: targetX
     y: targetY
     visible: opacity > 0
@@ -33,6 +34,11 @@ AbstractWidget {
     }
 
     draggable: placementStrategy === "free"
+    // Each screen draws its own copy, so a widget dragged past the edge would just disappear
+    drag.minimumX: 0
+    drag.maximumX: scaledScreenWidth - width
+    drag.minimumY: 0
+    drag.maximumY: scaledScreenHeight - height
     onReleased: {
         root.targetX = root.x;
         root.targetY = root.y;
