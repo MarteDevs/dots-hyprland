@@ -259,6 +259,14 @@ Variants {
                     }
                 }
 
+                WidgetArranger {
+                    id: arranger
+                    canvas: widgetCanvas
+                    wallpaperPath: bgRoot.wallpaperPath
+                    screenWidth: bgRoot.screen.width
+                    screenHeight: bgRoot.screen.height
+                }
+
                 FadeLoader {
                     shown: Config.options.background.widgets.weather.enable
                     sourceComponent: WeatherWidget {
@@ -267,6 +275,7 @@ Variants {
                         scaledScreenWidth: bgRoot.screen.width
                         scaledScreenHeight: bgRoot.screen.height
                         wallpaperScale: 1
+                        arrangement: arranger.arrangement
                     }
                 }
 
@@ -278,6 +287,7 @@ Variants {
                         scaledScreenWidth: bgRoot.screen.width
                         scaledScreenHeight: bgRoot.screen.height
                         wallpaperScale: 1
+                        arrangement: arranger.arrangement
                     }
                 }
 
@@ -289,6 +299,7 @@ Variants {
                         scaledScreenWidth: bgRoot.screen.width
                         scaledScreenHeight: bgRoot.screen.height
                         wallpaperScale: 1
+                        arrangement: arranger.arrangement
                     }
                 }
 
@@ -300,6 +311,7 @@ Variants {
                         scaledScreenWidth: bgRoot.screen.width
                         scaledScreenHeight: bgRoot.screen.height
                         wallpaperScale: 1
+                        arrangement: arranger.arrangement
                     }
                 }
 
@@ -311,6 +323,7 @@ Variants {
                         scaledScreenWidth: bgRoot.screen.width
                         scaledScreenHeight: bgRoot.screen.height
                         wallpaperScale: 1
+                        arrangement: arranger.arrangement
                     }
                 }
 
@@ -322,6 +335,7 @@ Variants {
                         scaledScreenWidth: bgRoot.screen.width
                         scaledScreenHeight: bgRoot.screen.height
                         wallpaperScale: 1
+                        arrangement: arranger.arrangement
                     }
                 }
 
@@ -333,6 +347,7 @@ Variants {
                         scaledScreenWidth: bgRoot.screen.width
                         scaledScreenHeight: bgRoot.screen.height
                         wallpaperScale: 1
+                        arrangement: arranger.arrangement
                         wallpaperSafetyTriggered: bgRoot.wallpaperSafetyTriggered
                     }
                 }

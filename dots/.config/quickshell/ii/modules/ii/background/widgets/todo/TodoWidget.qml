@@ -13,6 +13,7 @@ BackgroundCard {
     configEntryName: "todo"
 
     readonly property int maxShown: 4
+    maxHeight: 215 // With every row shown
     // Keep the index in the full list, Todo needs it to mark items
     readonly property var pending: Todo.list.map((item, i) => ({ content: item.content, originalIndex: i, done: item.done })).filter(item => !item.done)
 

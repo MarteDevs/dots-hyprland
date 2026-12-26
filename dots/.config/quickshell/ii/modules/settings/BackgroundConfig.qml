@@ -620,6 +620,18 @@ ContentPage {
         title: Translation.tr("More widgets")
 
         ConfigSwitch {
+            buttonIcon: "auto_awesome"
+            text: Translation.tr("Arrange by wallpaper")
+            checked: Config.options.background.widgets.smartArrange
+            onCheckedChanged: {
+                Config.options.background.widgets.smartArrange = checked;
+            }
+            StyledToolTip {
+                text: Translation.tr("Moves the widgets to the calm areas of each wallpaper")
+            }
+        }
+
+        ConfigSwitch {
             buttonIcon: "calendar_month"
             text: Translation.tr("Calendar")
             checked: Config.options.background.widgets.calendar.enable

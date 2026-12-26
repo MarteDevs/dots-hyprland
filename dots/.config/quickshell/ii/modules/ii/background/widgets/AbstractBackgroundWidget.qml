@@ -19,10 +19,18 @@ AbstractWidget {
     property var configEntry: Config.options.background.widgets[configEntryName]
     property string placementStrategy: configEntry.placementStrategy
     readonly property real edgeMargin: 24 // Screens can differ in size, keep the widget off the right/bottom edge
+    // Smart arrangement: { name: { x, y, color } } for this screen, empty when off
+    property var arrangement: ({})
+    readonly property bool smart: Config.options.background.widgets.smartArrange
+    readonly property var smartSpot: smart ? (arrangement[configEntryName] ?? null) : null
+    property real maxHeight: implicitHeight // Room to keep free for widgets that grow
     property real targetX: Math.max(0, Math.min(configEntry.x, scaledScreenWidth - width - edgeMargin))
     property real targetY : Math.max(0, Math.min(configEntry.y, scaledScreenHeight - height - edgeMargin))
-    x: targetX
-    y: targetY
+    property real homeX: movedTo?.x ?? smartSpot?.x ?? targetX
+    property real homeY: movedTo?.y ?? smartSpot?.y ?? targetY
+    property var movedTo: null // Dragged while smart: lasts until the next arrangement
+    x: homeX
+    y: homeY
     visible: opacity > 0
     opacity: (GlobalStates.screenLocked && !visibleWhenLocked) ? 0 : 1
     Behavior on opacity {
@@ -33,18 +41,32 @@ AbstractWidget {
         animation: Appearance.animation.elementResize.numberAnimation.createObject(this)
     }
 
-    draggable: placementStrategy === "free"
+    draggable: smart || placementStrategy === "free"
     // Each screen draws its own copy, so a widget dragged past the edge would just disappear
     drag.minimumX: 0
     drag.maximumX: scaledScreenWidth - width
     drag.minimumY: 0
     drag.maximumY: scaledScreenHeight - height
     onReleased: {
-        root.targetX = root.x;
-        root.targetY = root.y;
-        configEntry.x = root.targetX;
-        configEntry.y = root.targetY;
+        if (root.x === root.homeX && root.y === root.homeY) return;
+        if (root.smart) {
+            root.movedTo = { x: root.x, y: root.y };
+        } else {
+            root.targetX = root.x;
+            root.targetY = root.y;
+            configEntry.x = root.targetX;
+            configEntry.y = root.targetY;
+        }
+        // Dragging replaced the bindings
+        root.x = Qt.binding(() => root.homeX);
+        root.y = Qt.binding(() => root.homeY);
     }
+    onArrangementChanged: root.movedTo = null
+    onSmartChanged: {
+        root.movedTo = null;
+        refreshPlacementIfNeeded();
+    }
+    onSmartSpotChanged: if (smartSpot) root.dominantColor = smartSpot.color
 
     property bool needsColText: false
     property color dominantColor: Appearance.colors.colPrimary
@@ -65,7 +87,7 @@ AbstractWidget {
         function onReadyChanged() { refreshPlacementIfNeeded() }
     }
     function refreshPlacementIfNeeded() {
-        if (!Config.ready) return;
+        if (!Config.ready || root.smart) return;
         if (root.placementStrategy === "free" && !root.needsColText) return;
         leastBusyRegionProc.wallpaperPath = root.wallpaperPath;
         leastBusyRegionProc.running = false;
