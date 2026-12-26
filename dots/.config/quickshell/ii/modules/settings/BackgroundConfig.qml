@@ -617,8 +617,24 @@ ContentPage {
 
     ContentSection {
         icon: "widgets"
-        title: Translation.tr("Widgets: Resources, Pomodoro, To Do")
+        title: Translation.tr("More widgets")
 
+        ConfigSwitch {
+            buttonIcon: "calendar_month"
+            text: Translation.tr("Calendar")
+            checked: Config.options.background.widgets.calendar.enable
+            onCheckedChanged: {
+                Config.options.background.widgets.calendar.enable = checked;
+            }
+        }
+        ConfigSwitch {
+            buttonIcon: "music_note"
+            text: Translation.tr("Media")
+            checked: Config.options.background.widgets.media.enable
+            onCheckedChanged: {
+                Config.options.background.widgets.media.enable = checked;
+            }
+        }
         ConfigSwitch {
             buttonIcon: "memory"
             text: Translation.tr("System")

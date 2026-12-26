@@ -14,7 +14,7 @@ AbstractBackgroundWidget {
     configEntryName: "clock"
 
     implicitHeight: contentColumn.implicitHeight
-    implicitWidth: contentColumn.implicitWidth
+    implicitWidth: Math.max(184, contentColumn.implicitWidth) // As wide as the cards, so they line up
 
     readonly property string clockStyle: GlobalStates.screenLocked ? Config.options.background.widgets.clock.styleLocked : Config.options.background.widgets.clock.style
     readonly property bool forceCenter: (GlobalStates.screenLocked && Config.options.lock.centerClock)

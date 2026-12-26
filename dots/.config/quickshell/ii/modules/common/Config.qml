@@ -209,23 +209,35 @@ Singleton {
                         property real x: 400
                         property real y: 100
                     }
+                    property JsonObject calendar: JsonObject {
+                        property bool enable: false
+                        property string placementStrategy: "free" // "free", "leastBusy", "mostBusy"
+                        property real x: 24
+                        property real y: 2000
+                    }
+                    property JsonObject media: JsonObject {
+                        property bool enable: false
+                        property string placementStrategy: "free" // "free", "leastBusy", "mostBusy"
+                        property real x: 244
+                        property real y: 2000
+                    }
                     property JsonObject resources: JsonObject {
                         property bool enable: false
                         property string placementStrategy: "free" // "free", "leastBusy", "mostBusy"
                         property real x: 1500
-                        property real y: 64
+                        property real y: 276
                     }
                     property JsonObject pomodoro: JsonObject {
                         property bool enable: false
                         property string placementStrategy: "free" // "free", "leastBusy", "mostBusy"
                         property real x: 1500
-                        property real y: 176
+                        property real y: 378
                     }
                     property JsonObject todo: JsonObject {
                         property bool enable: false
                         property string placementStrategy: "free" // "free", "leastBusy", "mostBusy"
                         property real x: 1500
-                        property real y: 545
+                        property real y: 470
                     }
                 }
                 property string wallpaperPath: ""
