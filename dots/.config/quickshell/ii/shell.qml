@@ -33,6 +33,12 @@ ShellRoot {
     }
 
 
+    IpcHandler {
+        target: "shell"
+
+        function reload(): void { Quickshell.reload(false); }
+    }
+
     // Panel families
     property list<string> families: ["ii", "waffle"]
     function cyclePanelFamily() {
