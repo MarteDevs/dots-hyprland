@@ -24,6 +24,7 @@ set)
         sed -i "s/^iconslight = .*/iconslight = $light/; s/^iconsdark = .*/iconsdark = $dark/" "$CONF"
         [ "$(gsettings get org.gnome.desktop.interface color-scheme)" = "'prefer-light'" ] && theme=$light || theme=$dark
         /usr/lib/plasma-changeicons "$theme"
+        gsettings set org.gnome.desktop.interface icon-theme "$theme" # GTK apps
         qs -c ii ipc call shell reload # Icons are cached until the shell reloads
         exit
     done
