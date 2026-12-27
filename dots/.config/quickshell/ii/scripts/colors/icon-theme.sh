@@ -4,7 +4,7 @@
 set -euo pipefail
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}/kde-material-you-colors/config.conf"
 # name|light variant|dark variant
-PACKS=("Breeze|breeze-plus|breeze-plus-dark" "Papirus|Papirus-Light|Papirus-Dark" "WhiteSur|WhiteSur-light|WhiteSur-dark")
+PACKS=("Breeze|breeze-plus|breeze-plus-dark" "Papirus|Papirus-Light|Papirus-Dark" "WhiteSur|WhiteSur-light|WhiteSur-dark" "Mac + Hatter|MacHatter-light|MacHatter-dark")
 
 installed() { [ -e "/usr/share/icons/$1/index.theme" ] || [ -e "${XDG_DATA_HOME:-$HOME/.local/share}/icons/$1/index.theme" ]; }
 

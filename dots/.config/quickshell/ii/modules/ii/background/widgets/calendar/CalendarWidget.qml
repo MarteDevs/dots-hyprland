@@ -16,8 +16,9 @@ BackgroundCard {
     property int monthShift: 0
     readonly property string today: Qt.formatDate(DateTime.clock.date, "yyyy-MM-dd")
     readonly property var viewingDate: {
-        root.today; // Re-evaluate when the day changes
-        return CalendarLayout.getDateInXMonthsTime(root.monthShift);
+        // From the clock: at midnight new Date() can still be a few ms behind it
+        const today = new Date(`${root.today}T00:00`);
+        return root.monthShift === 0 ? today : new Date(today.getFullYear(), today.getMonth() + root.monthShift, 1);
     }
     // Skip weeks that belong entirely to the next month
     readonly property var weeks: CalendarLayout.getCalendarLayout(root.viewingDate, root.monthShift === 0).filter(week => week.some(day => day.today !== -1))

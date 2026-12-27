@@ -38,7 +38,7 @@ ColumnLayout {
                 root.iconPack = newValue;
                 Quickshell.execDetached([root.iconScript, "set", newValue]);
             }
-            options: root.iconPacks.map(name => ({ displayName: name, icon: name === "WhiteSur" ? "laptop_mac" : "interests", value: name }))
+            options: root.iconPacks.map(name => ({ displayName: name, icon: ["WhiteSur", "Mac + Hatter"].includes(name) ? "laptop_mac" : "interests", value: name }))
         }
     }
 
