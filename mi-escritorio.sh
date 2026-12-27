@@ -15,12 +15,17 @@ copiar() { (cd "$ORIGEN" && rsync -rlpcR "${EXCLUIR[@]}" "$@" "${RUTAS[@]}" "$DE
 en_rama() { [ "$(git branch --show-current)" = "$RAMA" ] || { echo "Cambia antes a la rama: git switch $RAMA"; exit 1; }; }
 pendientes() { copiar -n --out-format='  %n' | grep -v '/$' || true; }
 
+# Lee un entorno por la entrada y avisa de listas con carpetas repetidas: hacen lento abrir las apps
+repetidas() { tr '\0' '\n' | awk -F= '{ n = split(substr($0, length($1) + 2), d, ":"); u = 0; split("", v); for (i = 1; i <= n; i++) if (!v[d[i]]++) u++
+  if (n > 20 && n > 3 * u) { print "  AVISO: " $1 " tiene " n " carpetas y solo " u " distintas"; mal = 1 } } END { if (!mal) print "  bien" }'; }
+
 case "${1:-estado}" in
 estado)
   git fetch -q --no-tags upstream main
   echo "Novedades de end-4 sin traer: $(git rev-list --count HEAD..upstream/main)"
   git log --format='  %h %s' HEAD..upstream/main | head -20
-  echo "Archivos que cambiaría «aplicar»:"; pendientes ;;
+  echo "Archivos que cambiaría «aplicar»:"; pendientes
+  dock=$(pgrep -xof 'qs -c ii') && { echo "Listas de carpetas del dock:"; repetidas < "/proc/$dock/environ"; } || true ;;
 traer)
   en_rama
   [ -z "$(git status --porcelain)" ] || { echo "Hay cambios sin guardar en Git; haz commit antes."; exit 1; }
