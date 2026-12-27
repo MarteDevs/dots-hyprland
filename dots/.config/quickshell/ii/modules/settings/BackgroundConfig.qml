@@ -664,6 +664,14 @@ ContentPage {
             }
         }
         ConfigSwitch {
+            buttonIcon: "data_usage"
+            text: Translation.tr("Claude usage")
+            checked: Config.options.background.widgets.claude.enable
+            onCheckedChanged: {
+                Config.options.background.widgets.claude.enable = checked;
+            }
+        }
+        ConfigSwitch {
             buttonIcon: "checklist"
             text: Translation.tr("To Do")
             checked: Config.options.background.widgets.todo.enable

@@ -21,7 +21,7 @@ Item {
     readonly property string trigger: [
         Config.ready, options.smartArrange, wallpaperPath, screenWidth, screenHeight,
         options.clock.style, options.clock.digital.vertical, options.clock.digital.font.size, options.clock.quote.enable,
-        ...["clock", "weather", "calendar", "media", "resources", "pomodoro", "todo"].map(name => options[name].enable)
+        ...["clock", "weather", "calendar", "media", "resources", "pomodoro", "claude", "todo"].map(name => options[name].enable)
     ].join("|")
     onTriggerChanged: settle.restart()
     Component.onCompleted: settle.restart()

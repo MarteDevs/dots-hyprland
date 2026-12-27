@@ -20,6 +20,7 @@ import qs.modules.ii.background.widgets.weather
 import qs.modules.ii.background.widgets.resources
 import qs.modules.ii.background.widgets.pomodoro
 import qs.modules.ii.background.widgets.todo
+import qs.modules.ii.background.widgets.claude
 import qs.modules.ii.background.widgets.calendar
 import qs.modules.ii.background.widgets.media
 
@@ -318,6 +319,18 @@ Variants {
                 FadeLoader {
                     shown: Config.options.background.widgets.pomodoro.enable
                     sourceComponent: PomodoroWidget {
+                        screenWidth: bgRoot.screen.width
+                        screenHeight: bgRoot.screen.height
+                        scaledScreenWidth: bgRoot.screen.width
+                        scaledScreenHeight: bgRoot.screen.height
+                        wallpaperScale: 1
+                        arrangement: arranger.arrangement
+                    }
+                }
+
+                FadeLoader {
+                    shown: Config.options.background.widgets.claude.enable
+                    sourceComponent: ClaudeWidget {
                         screenWidth: bgRoot.screen.width
                         screenHeight: bgRoot.screen.height
                         scaledScreenWidth: bgRoot.screen.width

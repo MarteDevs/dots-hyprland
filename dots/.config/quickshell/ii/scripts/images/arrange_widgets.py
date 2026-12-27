@@ -13,7 +13,7 @@ import sys
 import cv2
 import numpy as np
 
-MAIN = ["clock", "weather", "resources", "pomodoro", "todo"]
+MAIN = ["clock", "weather", "resources", "pomodoro", "claude", "todo"]
 SIDE = ["calendar", "media"]
 EDGE, TOP, GAP = 24, 64, 12  # TOP leaves room for the bar
 ROW_COST = 1.15  # a column looks tidier than a row of uneven cards

@@ -234,6 +234,12 @@ Singleton {
                         property real x: 1500
                         property real y: 378
                     }
+                    property JsonObject claude: JsonObject {
+                        property bool enable: false
+                        property string placementStrategy: "free" // "free", "leastBusy", "mostBusy"
+                        property real x: 1300
+                        property real y: 276
+                    }
                     property JsonObject todo: JsonObject {
                         property bool enable: false
                         property string placementStrategy: "free" // "free", "leastBusy", "mostBusy"
