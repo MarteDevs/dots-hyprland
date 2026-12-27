@@ -6,7 +6,7 @@ cd "$(dirname "$(readlink -f "$0")")"
 RAMA=mi-escritorio
 ORIGEN="${MI_ESCRITORIO_ORIGEN:-dots/.config}"
 DESTINO="${MI_ESCRITORIO_DESTINO:-$HOME/.config}"
-RUTAS=(quickshell/ii hypr/hyprland hypr/hypridle.conf)
+RUTAS=(quickshell/ii hypr/hyprland hypr/hypridle.conf kde-material-you-colors/config.conf)
 # Los genera el escritorio o tienen ajustes locales: nunca se pisan
 EXCLUIR=(--exclude=/hypr/hyprland/colors.lua --exclude=/quickshell/ii/translations/en_US.json
          --exclude=/quickshell/ii/scripts/colors/random/random_danbooru_wall.sh)
