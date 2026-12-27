@@ -131,6 +131,14 @@ ContentPage {
                 }
             }
         }
+        ConfigSwitch {
+            buttonIcon: "laptop_mac"
+            text: Translation.tr("Mac style")
+            checked: Config.options.dock.macStyle
+            onCheckedChanged: {
+                Config.options.dock.macStyle = checked;
+            }
+        }
         ConfigSpinBox {
             icon: "height"
             text: Translation.tr("Dock height")

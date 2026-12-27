@@ -1,6 +1,8 @@
+import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.functions
+import qs.modules.common.widgets
 import Qt5Compat.GraphicalEffects
 import QtQuick
 import QtQuick.Layouts
@@ -16,9 +18,13 @@ DockButton {
     // The most that still fits above the dock before the window cuts it
     readonly property real maxZoom: Math.max(1, Math.min(Config.options.dock.magnification / 100, (iconSize + 22) / iconSize))
     // 1 under the pointer, fading to 0 two icons away
-    readonly property real closeness: {
-        const distance = Math.abs(appListRoot.pointerX - (x + width / 2 - appListRoot.listScroll)) / (width * 2);
+    property real restCenter: 0
+    property real closeness: {
+        const distance = Math.abs(appListRoot.pointerX - restCenter) / (appListRoot.cellWidth * 2);
         return distance < 1 ? (1 + Math.cos(Math.PI * distance)) / 2 : 0;
+    }
+    Behavior on closeness {
+        NumberAnimation { duration: 90; easing.type: Easing.OutQuad }
     }
     property real countDotWidth: 10
     property real countDotHeight: 4
@@ -26,8 +32,17 @@ DockButton {
 
     readonly property bool isSeparator: appToplevel.appId === "SEPARATOR"
     property var desktopEntry: DesktopEntries.heuristicLookup(appToplevel.appId)
+    readonly property bool isLauncher: appToplevel.appId === "LAUNCHER"
+    readonly property bool isTrash: appToplevel.appId === "TRASH"
+    readonly property bool macStyle: Config.options.dock.macStyle
     enabled: !isSeparator
-    implicitWidth: isSeparator ? 1 : implicitHeight - topInset - bottomInset
+    implicitWidth: isSeparator ? appListRoot.separatorWidth : appListRoot.cellWidth + iconSize * (maxZoom - 1) * closeness
+    colBackgroundHover: macStyle ? "transparent" : Appearance.colors.colLayer1Hover
+
+    PopupToolTip { // Open apps show their windows instead
+        extraVisibleCondition: root.macStyle && !root.isSeparator && root.appToplevel.toplevels.length === 0
+        text: root.isLauncher ? Translation.tr("Applications") : root.isTrash ? Translation.tr("Trash") : (root.desktopEntry?.name ?? root.appToplevel.appId)
+    }
 
     Connections {
         target: DesktopEntries
@@ -41,8 +56,8 @@ DockButton {
         active: isSeparator
         anchors {
             fill: parent
-            topMargin: dockVisualBackground.margin + dockRow.padding + Appearance.rounding.normal
-            bottomMargin: dockVisualBackground.margin + dockRow.padding + Appearance.rounding.normal
+            topMargin: dockVisualBackground.margin + dockRow.padding + (root.macStyle ? 0 : Appearance.rounding.normal)
+            bottomMargin: dockVisualBackground.margin + dockRow.padding + (root.macStyle ? 0 : Appearance.rounding.normal)
         }
         sourceComponent: DockSeparator {}
     }
@@ -69,6 +84,10 @@ DockButton {
     }
 
     onClicked: {
+        if (isLauncher) {
+            GlobalStates.overviewOpen = !GlobalStates.overviewOpen;
+            return;
+        }
         if (appToplevel.toplevels.length === 0) {
             root.launch();
             return;
@@ -78,7 +97,8 @@ DockButton {
     }
 
     function launch() {
-        root.desktopEntry?.execute();
+        if (isTrash) Quickshell.execDetached(["dolphin", "trash:/"]);
+        else root.desktopEntry?.execute();
         root.launched();
     }
     signal launched
@@ -86,7 +106,7 @@ DockButton {
     middleClickAction: () => root.launch()
 
     altAction: () => {
-        TaskbarApps.togglePin(appToplevel.appId);
+        if (!isLauncher && !isTrash) TaskbarApps.togglePin(appToplevel.appId);
     }
 
     contentItem: Loader {
@@ -115,13 +135,12 @@ DockButton {
                 // Drawn at its largest size and shrunk, so it stays sharp when magnified
                 transformOrigin: Item.Bottom
                 scale: (1 + (root.maxZoom - 1) * root.closeness) / root.maxZoom
-                Behavior on scale {
-                    NumberAnimation { duration: 90; easing.type: Easing.OutQuad }
-                }
                 transform: Translate { id: iconShift }
                 active: !root.isSeparator
                 sourceComponent: IconImage {
-                    source: Quickshell.iconPath(AppSearch.guessIcon(appToplevel.appId), "image-missing")
+                    source: Quickshell.iconPath(root.isLauncher ? "applications-all"
+                        : root.isTrash ? (root.appListRoot.trashFull ? "user-trash-full" : "user-trash")
+                        : AppSearch.guessIcon(appToplevel.appId), "image-missing")
                     implicitSize: root.iconSize * root.maxZoom
                 }
             }
@@ -160,7 +179,7 @@ DockButton {
                     delegate: Rectangle {
                         required property int index
                         radius: Appearance.rounding.full
-                        implicitWidth: (appToplevel.toplevels.length > 3) ? root.countDotHeight // Circles when too many
+                        implicitWidth: (root.macStyle || appToplevel.toplevels.length > 3) ? root.countDotHeight // Circles when too many
                             : (appIsActive && appToplevel.toplevels.length === 1) ? root.countDotWidth * 2 : root.countDotWidth
                         Behavior on implicitWidth {
                             animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)

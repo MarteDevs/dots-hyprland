@@ -90,7 +90,7 @@ Scope { // Scope
                             anchors.bottomMargin: Appearance.sizes.hyprlandGapsOut
                             color: Config.options.dock.transparency > 0 ? ColorUtils.transparentize(Appearance.colors.colLayer0Base, Config.options.dock.transparency / 100) : Appearance.colors.colLayer0
                             border.width: 1
-                            border.color: Appearance.colors.colLayer0Border
+                            border.color: Config.options.dock.macStyle ? ColorUtils.transparentize(Appearance.colors.colOnLayer0, 0.8) : Appearance.colors.colLayer0Border
                             radius: Appearance.rounding.large
                         }
 
@@ -103,6 +103,7 @@ Scope { // Scope
                             property real padding: 5
 
                             VerticalButtonGroup {
+                                visible: !Config.options.dock.macStyle
                                 Layout.topMargin: Appearance.sizes.hyprlandGapsOut // why does this work
                                 GroupButton {
                                     // Pin button
@@ -121,13 +122,14 @@ Scope { // Scope
                                     }
                                 }
                             }
-                            DockSeparator {}
+                            DockSeparator { visible: !Config.options.dock.macStyle }
                             DockApps {
                                 id: dockApps
                                 buttonPadding: dockRow.padding
                             }
-                            DockSeparator {}
+                            DockSeparator { visible: !Config.options.dock.macStyle }
                             DockButton {
+                                visible: !Config.options.dock.macStyle
                                 Layout.fillHeight: true
                                 onClicked: GlobalStates.overviewOpen = !GlobalStates.overviewOpen
                                 topInset: Appearance.sizes.hyprlandGapsOut + dockRow.padding

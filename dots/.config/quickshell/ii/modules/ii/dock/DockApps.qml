@@ -3,6 +3,7 @@ import Qt5Compat.GraphicalEffects
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Widgets
 import Quickshell.Wayland
@@ -26,11 +27,32 @@ Item {
     Layout.topMargin: Appearance.sizes.hyprlandGapsOut
     implicitWidth: listView.implicitWidth
 
-    HoverHandler {
-        id: hoverHandler
+    readonly property var items: Config.options.dock.macStyle ? [
+        { appId: "LAUNCHER", toplevels: [], pinned: true },
+        ...TaskbarApps.apps.filter(app => app.appId !== "SEPARATOR"),
+        { appId: "SEPARATOR", toplevels: [], pinned: false },
+        { appId: "TRASH", toplevels: [], pinned: true }
+    ] : TaskbarApps.apps
+
+    FolderListModel {
+        id: trash
+        folder: `file://${Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share"}/Trash/files`
+        showHidden: true
     }
-    readonly property real pointerX: hoverHandler.hovered ? hoverHandler.point.position.x : -1000
-    readonly property real listScroll: listView.contentX
+    readonly property bool trashFull: trash.count > 0
+
+    // Icons push each other apart as they grow, so the pointer is measured on the row as it would be at rest.
+    // Only updated when the pointer moves: following the growth itself would never settle.
+    readonly property real cellWidth: Config.options.dock.height - 15
+    readonly property real separatorWidth: 1
+    function restX(index) {
+        return items.slice(0, index).reduce((x, app) => x + (app.appId === "SEPARATOR" ? separatorWidth : cellWidth) + listView.spacing, 0);
+    }
+    property real pointerX: -1000
+    HoverHandler {
+        onPointChanged: root.pointerX = hovered ? point.position.x / root.width * root.restX(root.items.length) : -1000
+        onHoveredChanged: if (!hovered) root.pointerX = -1000
+    }
 
     function popupCenterXForButton(button) {
         if (!button || !root.QsWindow)
@@ -49,16 +71,19 @@ Item {
         implicitWidth: contentWidth
 
         Behavior on implicitWidth {
+            enabled: Config.options.dock.magnification <= 100 // Magnified icons already animate their width
             animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
         }
 
         model: ScriptModel {
             objectProp: "appId"
-            values: TaskbarApps.apps
+            values: root.items
         }
         delegate: DockAppButton {
             required property var modelData
+            required property int index
             appToplevel: modelData
+            restCenter: root.restX(index) + root.cellWidth / 2
             appListRoot: root
 
             topInset: Appearance.sizes.hyprlandGapsOut + root.buttonPadding

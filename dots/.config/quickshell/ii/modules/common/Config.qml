@@ -358,6 +358,7 @@ Singleton {
                 property bool monochromeIcons: true
                 property real height: 60
                 property real hoverRegionHeight: 2
+                property bool macStyle: false // Launcher and trash among the apps, round dots, no pin button
                 property int magnification: 100 // Size of the icon under the pointer, in %. 100 = off
                 property int transparency: 0 // In %. 0 = same as the rest of the shell
                 property bool pinnedOnStartup: false
