@@ -131,6 +131,39 @@ ContentPage {
                 }
             }
         }
+        ConfigSpinBox {
+            icon: "height"
+            text: Translation.tr("Dock height")
+            value: Config.options.dock.height
+            from: 50
+            to: 90
+            stepSize: 5
+            onValueChanged: {
+                Config.options.dock.height = value;
+            }
+        }
+        ConfigSpinBox {
+            icon: "zoom_in"
+            text: Translation.tr("Icon magnification on hover (%)")
+            value: Config.options.dock.magnification
+            from: 100
+            to: 160
+            stepSize: 5
+            onValueChanged: {
+                Config.options.dock.magnification = value;
+            }
+        }
+        ConfigSpinBox {
+            icon: "blur_on"
+            text: Translation.tr("Dock transparency (%)")
+            value: Config.options.dock.transparency
+            from: 0
+            to: 45
+            stepSize: 5
+            onValueChanged: {
+                Config.options.dock.transparency = value;
+            }
+        }
         ConfigSwitch {
             buttonIcon: "colors"
             text: Translation.tr("Tint app icons")

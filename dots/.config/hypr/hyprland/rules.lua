@@ -141,6 +141,8 @@ hl.layer_rule({ match = { namespace = "quickshell:bar" }, animation = "slide"})
 hl.layer_rule({ match = { namespace = "quickshell:actionCenter" }, no_anim = true})
 hl.layer_rule({ match = { namespace = "quickshell:cheatsheet" }, animation = "slide bottom"})
 hl.layer_rule({ match = { namespace = "quickshell:dock" }, animation = "slide bottom"})
+hl.layer_rule({ match = { namespace = "quickshell:dock" }, ignore_alpha = 0.5}) -- Keeps the blur with up to 45% transparency
+hl.layer_rule({ match = { namespace = "quickshell:dock" }, xray = false}) -- The wallpaper is not on the lowest layer, xray would skip it
 hl.layer_rule({ match = { namespace = "quickshell:screenCorners" }, animation = "popin 120%"})
 hl.layer_rule({ match = { namespace = "quickshell:lockWindowPusher" }, no_anim = true})
 hl.layer_rule({ match = { namespace = "quickshell:notificationPopup" }, animation = "fade"})

@@ -12,7 +12,14 @@ DockButton {
     property var appToplevel
     property var appListRoot
     property int lastFocused: -1
-    property real iconSize: 35
+    property real iconSize: Config.options.dock.height - 25
+    // The most that still fits above the dock before the window cuts it
+    readonly property real maxZoom: Math.max(1, Math.min(Config.options.dock.magnification / 100, (iconSize + 22) / iconSize))
+    // 1 under the pointer, fading to 0 two icons away
+    readonly property real closeness: {
+        const distance = Math.abs(appListRoot.pointerX - (x + width / 2 - appListRoot.listScroll)) / (width * 2);
+        return distance < 1 ? (1 + Math.cos(Math.PI * distance)) / 2 : 0;
+    }
     property real countDotWidth: 10
     property real countDotHeight: 4
     property bool appIsActive: appToplevel.toplevels.find(t => (t.activated == true)) !== undefined
@@ -63,16 +70,20 @@ DockButton {
 
     onClicked: {
         if (appToplevel.toplevels.length === 0) {
-            root.desktopEntry?.execute();
+            root.launch();
             return;
         }
         lastFocused = (lastFocused + 1) % appToplevel.toplevels.length
         appToplevel.toplevels[lastFocused].activate()
     }
 
-    middleClickAction: () => {
+    function launch() {
         root.desktopEntry?.execute();
+        root.launched();
     }
+    signal launched
+
+    middleClickAction: () => root.launch()
 
     altAction: () => {
         TaskbarApps.togglePin(appToplevel.appId);
@@ -83,23 +94,44 @@ DockButton {
         sourceComponent: Item {
             anchors.centerIn: parent
 
+            Connections {
+                target: root
+                function onLaunched() { bounce.restart(); }
+            }
+            SequentialAnimation {
+                id: bounce
+                loops: 2
+                NumberAnimation { target: iconShift; property: "y"; to: -10; duration: 160; easing.type: Easing.OutQuad }
+                NumberAnimation { target: iconShift; property: "y"; to: 0; duration: 260; easing.type: Easing.OutBounce }
+            }
+
             Loader {
                 id: iconImageLoader
                 anchors {
-                    left: parent.left
-                    right: parent.right
-                    verticalCenter: parent.verticalCenter
+                    horizontalCenter: parent.horizontalCenter
+                    bottom: parent.verticalCenter
+                    bottomMargin: -root.iconSize / 2
                 }
+                // Drawn at its largest size and shrunk, so it stays sharp when magnified
+                transformOrigin: Item.Bottom
+                scale: (1 + (root.maxZoom - 1) * root.closeness) / root.maxZoom
+                Behavior on scale {
+                    NumberAnimation { duration: 90; easing.type: Easing.OutQuad }
+                }
+                transform: Translate { id: iconShift }
                 active: !root.isSeparator
                 sourceComponent: IconImage {
                     source: Quickshell.iconPath(AppSearch.guessIcon(appToplevel.appId), "image-missing")
-                    implicitSize: root.iconSize
+                    implicitSize: root.iconSize * root.maxZoom
                 }
             }
 
             Loader {
                 active: Config.options.dock.monochromeIcons
                 anchors.fill: iconImageLoader
+                transformOrigin: Item.Bottom
+                scale: iconImageLoader.scale
+                transform: Translate { y: iconShift.y }
                 sourceComponent: Item {
                     Desaturate {
                         id: desaturatedIcon
@@ -128,8 +160,11 @@ DockButton {
                     delegate: Rectangle {
                         required property int index
                         radius: Appearance.rounding.full
-                        implicitWidth: (appToplevel.toplevels.length <= 3) ? 
-                            root.countDotWidth : root.countDotHeight // Circles when too many
+                        implicitWidth: (appToplevel.toplevels.length > 3) ? root.countDotHeight // Circles when too many
+                            : (appIsActive && appToplevel.toplevels.length === 1) ? root.countDotWidth * 2 : root.countDotWidth
+                        Behavior on implicitWidth {
+                            animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+                        }
                         implicitHeight: root.countDotHeight
                         color: appIsActive ? Appearance.colors.colPrimary : ColorUtils.transparentize(Appearance.colors.colOnLayer0, 0.4)
                     }

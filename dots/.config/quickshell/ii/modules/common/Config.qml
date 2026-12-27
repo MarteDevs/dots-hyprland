@@ -358,6 +358,8 @@ Singleton {
                 property bool monochromeIcons: true
                 property real height: 60
                 property real hoverRegionHeight: 2
+                property int magnification: 100 // Size of the icon under the pointer, in %. 100 = off
+                property int transparency: 0 // In %. 0 = same as the rest of the shell
                 property bool pinnedOnStartup: false
                 property bool hoverToReveal: true // When false, only reveals on empty workspace
                 property list<string> pinnedApps: [ // IDs of pinned entries

@@ -26,6 +26,12 @@ Item {
     Layout.topMargin: Appearance.sizes.hyprlandGapsOut
     implicitWidth: listView.implicitWidth
 
+    HoverHandler {
+        id: hoverHandler
+    }
+    readonly property real pointerX: hoverHandler.hovered ? hoverHandler.point.position.x : -1000
+    readonly property real listScroll: listView.contentX
+
     function popupCenterXForButton(button) {
         if (!button || !root.QsWindow)
             return 0;
