@@ -14,10 +14,12 @@ import qs.modules.ii.background.widgets.media
 import qs.modules.ii.background.widgets.resources
 import Quickshell
 import Quickshell.Services.SystemTray
+import Quickshell.Widgets
 
 MouseArea {
     id: root
     required property LockContext context
+    property list<real> visualizerPoints: []
     property bool active: false
     property bool showInputField: active || context.currentText.length > 0
     readonly property bool requirePasswordToPower: Config.options.lock.security.requirePasswordToPower
@@ -247,6 +249,7 @@ MouseArea {
 
         MediaWidget {
             id: mediaWidget
+            visualizerPoints: root.visualizerPoints
             screenWidth: root.width
             screenHeight: root.height
             scaledScreenWidth: root.width
@@ -285,6 +288,56 @@ MouseArea {
             width: mediaWidget.width
             homeX: 0
             homeY: resourcesWidget.homeY + resourcesWidget.height + 10
+        }
+    }
+
+    // Photo and greeting. A centered clock leaves no room for them
+    Column {
+        visible: widgetColumn.aside
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            bottom: mainIsland.top
+            bottomMargin: 20
+        }
+        spacing: 10
+        scale: root.toolbarScale
+        opacity: root.toolbarOpacity
+
+        ClippingRectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            implicitWidth: 96
+            implicitHeight: 96
+            radius: width / 2
+            color: Appearance.colors.colSecondaryContainer
+            border.width: 2
+            border.color: Appearance.colors.colPrimary
+
+            MaterialSymbol {
+                anchors.centerIn: parent
+                visible: photo.status !== Image.Ready
+                text: "person"
+                iconSize: 48
+                color: Appearance.colors.colOnSecondaryContainer
+            }
+            Image {
+                id: photo
+                anchors.fill: parent
+                source: `file://${Directories.userAvatarPathAccountsService}`
+                cache: false // The file keeps its name when the photo changes
+                sourceSize.height: 192
+                fillMode: Image.PreserveAspectCrop
+            }
+        }
+        StyledText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            readonly property int hour: DateTime.clock.hours
+            text: (hour >= 5 && hour < 12 ? Translation.tr("Good morning, %1") : hour >= 12 && hour < 19 ? Translation.tr("Good afternoon, %1") : Translation.tr("Good evening, %1")) //
+                .arg(SystemInfo.username.charAt(0).toUpperCase() + SystemInfo.username.slice(1))
+            font.pixelSize: 22
+            font.weight: Font.Medium
+            color: Appearance.colors.colOnLayer0
+            style: Text.Raised
+            styleColor: Appearance.colors.colShadow
         }
     }
 

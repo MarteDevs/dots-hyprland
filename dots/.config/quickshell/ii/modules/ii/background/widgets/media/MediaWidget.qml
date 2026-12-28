@@ -13,6 +13,7 @@ BackgroundCard {
     configEntryName: "media"
     implicitWidth: 280
 
+    property list<real> visualizerPoints: []
     readonly property var player: MprisController.activePlayer
     visible: opacity > 0 && (root.player?.trackTitle ?? "").length > 0
 
@@ -29,6 +30,18 @@ BackgroundCard {
             horizontalAlignment: Text.AlignHCenter
             color: Appearance.colors.colPrimary
         }
+    }
+
+    WaveVisualizer {
+        parent: root // Behind the whole card, not in its column
+        anchors {
+            leftMargin: root.padding
+            rightMargin: root.padding
+            bottomMargin: 1
+        }
+        visible: points.length > 0
+        points: root.visualizerPoints
+        color: Appearance.colors.colPrimary
     }
 
     RowLayout {

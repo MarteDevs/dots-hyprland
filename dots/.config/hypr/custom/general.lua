@@ -20,3 +20,6 @@ hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.5, bezier = "macSu
 hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.2, bezier = "macSuave" })
 hl.animation({ leaf = "windowsMove", enabled = true, speed = 2.2, bezier = "macSuave", style = "slide" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 2.5, bezier = "macSuave", style = "slide" })
+
+-- Borde de la ventana activa: se ve de un vistazo dónde se escribe (el color sale del fondo, plantilla de matugen)
+hl.config({ general = { border_size = 2 } })

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 import qs
 import qs.services
 import qs.modules.common
@@ -66,6 +67,14 @@ AbstractBackgroundWidget {
             anchors.horizontalCenter: parent.horizontalCenter
             shown: root.clockStyle === "digital" && (root.shouldShow)
             fade: false
+            layer.enabled: true
+            layer.effect: DropShadow { // Readable on busy wallpapers
+                radius: 12
+                samples: radius * 2 + 1
+                verticalOffset: 2
+                color: "#90000000"
+                transparentBorder: true
+            }
             sourceComponent: DigitalClock {
                 colText: root.colText
                 textHorizontalAlignment: root.textHorizontalAlignment

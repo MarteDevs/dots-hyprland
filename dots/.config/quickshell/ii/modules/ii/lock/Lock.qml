@@ -6,6 +6,7 @@ import qs.modules.common.functions
 import qs.modules.common.panels.lock
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Hyprland
 
 LockScreen {
@@ -33,8 +34,20 @@ LockScreen {
         }
     }
 
+    property list<real> visualizerPoints: []
+
     lockSurface: LockSurface {
         context: root.context
+        visualizerPoints: root.visualizerPoints
+    }
+
+    Process {
+        running: GlobalStates.screenLocked && MprisController.isPlaying
+        onRunningChanged: if (!running) root.visualizerPoints = []
+        command: ["cava", "-p", `${FileUtils.trimFileProtocol(Directories.scriptPath)}/cava/raw_output_config.txt`]
+        stdout: SplitParser {
+            onRead: data => root.visualizerPoints = data.split(";").map(p => parseFloat(p.trim())).filter(p => !isNaN(p))
+        }
     }
 
     // Single batch for lock and unlock so we don't race multiple hyprctl calls
