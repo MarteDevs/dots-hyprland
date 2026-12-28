@@ -22,7 +22,8 @@ AbstractWidget {
     // Smart arrangement: { name: { x, y, color } } for this screen, empty when off
     property var arrangement: ({})
     readonly property bool smart: Config.options.background.widgets.smartArrange
-    readonly property var smartSpot: smart ? (arrangement[configEntryName] ?? null) : null
+    readonly property var smartSpot: smart ? (arrangement?.[configEntryName] ?? null) : null
+    readonly property bool waiting: (!Config.ready || (smart && arrangement === null)) && !GlobalStates.screenLocked
     property real maxHeight: implicitHeight // Room to keep free for widgets that grow
     property real targetX: Math.max(0, Math.min(configEntry.x, scaledScreenWidth - width - edgeMargin))
     property real targetY : Math.max(0, Math.min(configEntry.y, scaledScreenHeight - height - edgeMargin))
@@ -31,8 +32,10 @@ AbstractWidget {
     property var movedTo: null // Dragged while smart: lasts until the next arrangement
     x: homeX
     y: homeY
-    visible: opacity > 0
-    opacity: (GlobalStates.screenLocked && !visibleWhenLocked) ? 0 : 1
+    animateXPos: opacity === 1 // Appear in place, slide only when already in view
+    animateYPos: opacity === 1
+    visible: opacity > 0 || waiting // Its size is needed to find it a place
+    opacity: (waiting || (GlobalStates.screenLocked && !visibleWhenLocked)) ? 0 : 1
     Behavior on opacity {
         animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
     }

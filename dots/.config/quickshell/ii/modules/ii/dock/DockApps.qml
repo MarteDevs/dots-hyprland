@@ -22,6 +22,8 @@ Item {
     property Item lastHoveredButton: null
     property bool buttonHovered: false
     property bool requestDockShow: previewPopup.show
+    property Item labelButton: null // The last one that showed its name
+    onLabelButtonChanged: previewPopup.show = false
 
     Layout.fillHeight: true
     Layout.topMargin: Appearance.sizes.hyprlandGapsOut
@@ -88,6 +90,44 @@ Item {
 
             topInset: Appearance.sizes.hyprlandGapsOut + root.buttonPadding
             bottomInset: Appearance.sizes.hyprlandGapsOut + root.buttonPadding
+        }
+    }
+
+    // One label for all the icons: with one popup each, the old ones were still fading when the next appeared
+    PopupWindow {
+        anchor {
+            window: root.QsWindow.window
+            adjustment: PopupAdjustment.None
+            gravity: Edges.Top | Edges.Right
+            edges: Edges.Top | Edges.Left
+        }
+        visible: label.opacity > 0
+        color: "transparent"
+        mask: Region {}
+        implicitWidth: root.QsWindow.window?.width ?? 1
+        implicitHeight: label.height + 5
+
+        Rectangle {
+            id: label
+            // Follows the icon while it grows: mapping alone does not notice these changes
+            readonly property real center: [root.width, listView.contentWidth, root.labelButton?.x, root.labelButton?.width] && root.popupCenterXForButton(root.labelButton)
+            x: Math.round(center - width / 2)
+            width: labelText.implicitWidth + 20
+            height: labelText.implicitHeight + 10
+            radius: Appearance.rounding.verysmall
+            color: Appearance.colors.colTooltip
+            opacity: root.labelButton?.showsLabel ? 1 : 0
+            Behavior on opacity {
+                NumberAnimation { duration: 80 }
+            }
+
+            StyledText {
+                id: labelText
+                anchors.centerIn: parent
+                text: root.labelButton?.label ?? ""
+                font.pixelSize: Appearance.font.pixelSize.smaller
+                color: Appearance.colors.colOnTooltip
+            }
         }
     }
 

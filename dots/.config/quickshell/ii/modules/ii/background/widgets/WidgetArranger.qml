@@ -15,7 +15,7 @@ Item {
     required property string wallpaperPath
     required property int screenWidth
     required property int screenHeight
-    property var arrangement: ({})
+    property var arrangement: null // Until the first answer: widgets stay hidden instead of travelling to their place
 
     readonly property var options: Config.options.background.widgets
     readonly property string trigger: [
@@ -30,7 +30,11 @@ Item {
         id: settle
         interval: 500
         onTriggered: {
-            if (!Config.ready || !root.options.smartArrange || root.wallpaperPath.length === 0) return;
+            if (!Config.ready || !root.options.smartArrange) return;
+            if (root.wallpaperPath.length === 0) {
+                root.arrangement = {};
+                return;
+            }
             if (GlobalStates.screenLocked) { // The clock has another size while locked
                 settle.restart();
                 return;
@@ -51,6 +55,9 @@ Item {
         id: proc
         stdout: StdioCollector {
             onStreamFinished: if (text.length > 0) root.arrangement = JSON.parse(text)
+        }
+        onExited: (exitCode, exitStatus) => { // It failed on its own (not restarted): use the saved places
+            if (exitCode !== 0 && exitStatus === 0 && root.arrangement === null) root.arrangement = {};
         }
     }
 }

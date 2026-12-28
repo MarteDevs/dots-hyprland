@@ -39,10 +39,9 @@ DockButton {
     implicitWidth: isSeparator ? appListRoot.separatorWidth : appListRoot.cellWidth + iconSize * (maxZoom - 1) * closeness
     colBackgroundHover: macStyle ? "transparent" : Appearance.colors.colLayer1Hover
 
-    PopupToolTip { // Open apps show their windows instead
-        extraVisibleCondition: root.macStyle && !root.isSeparator && root.appToplevel.toplevels.length === 0
-        text: root.isLauncher ? Translation.tr("Applications") : root.isTrash ? Translation.tr("Trash") : (root.desktopEntry?.name ?? root.appToplevel.appId)
-    }
+    readonly property string label: root.isLauncher ? Translation.tr("Applications") : root.isTrash ? Translation.tr("Trash") : (root.desktopEntry?.name ?? root.appToplevel.appId)
+    readonly property bool showsLabel: hovered && macStyle && !isSeparator && appToplevel.toplevels.length === 0 // Open apps show their windows instead
+    onShowsLabelChanged: if (showsLabel) appListRoot.labelButton = root
 
     Connections {
         target: DesktopEntries
