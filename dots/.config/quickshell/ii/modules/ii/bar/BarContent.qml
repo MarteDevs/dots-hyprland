@@ -259,6 +259,17 @@ Item { // Bar content region
                     spacing: 0
 
                     Revealer {
+                        reveal: Privacy.screenSharing
+                        Layout.fillHeight: true
+                        Layout.rightMargin: reveal ? indicatorsRowLayout.realSpacing : 0
+                        Behavior on Layout.rightMargin {
+                            animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+                        }
+                        SharingIndicator {
+                            showText: root.useShortenedForm === 0
+                        }
+                    }
+                    Revealer {
                         reveal: Audio.sink?.audio?.muted ?? false
                         Layout.fillHeight: true
                         Layout.rightMargin: reveal ? indicatorsRowLayout.realSpacing : 0

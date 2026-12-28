@@ -63,45 +63,35 @@ post_process() {
     "$SCRIPT_DIR/code/material-code-set-color.sh" &
 }
 
-check_and_prompt_upscale() {
-    local img="$1"
-    min_width_desired="$(hyprctl monitors -j | jq '([.[].width] | max)' | xargs)" # max monitor width
-    min_height_desired="$(hyprctl monitors -j | jq '([.[].height] | max)' | xargs)" # max monitor height
+# Devuelve la imagen que hay que poner: si no llena la pantalla más grande, una copia ampliada con waifu2x. La original no se toca
+upscale_if_small() {
+    local img="$1" w h max_w max_h factor=2 dir out
+    [[ "${img,,}" =~ \.(jpe?g|png|webp)$ ]] || { echo "$img"; return; }
+    read -r w h < <(magick identify -format '%w %h\n' "${img}[0]" 2>/dev/null)
+    read -r max_w max_h < <(hyprctl monitors -j | jq -r '"\([.[].width] | max) \([.[].height] | max)"')
+    if [[ -z "$h" || -z "$max_h" ]] || (( w >= max_w && h >= max_h )); then echo "$img"; return; fi
+    if ! command -v waifu2x-ncnn-vulkan &>/dev/null; then
+        notify-send -a "Fondo de pantalla" "La imagen es pequeña (${w}x${h}) y puede verse borrosa" "Para ampliarla sola: sudo pacman -S waifu2x-ncnn-vulkan"
+        echo "$img"; return
+    fi
 
-    if command -v identify &>/dev/null && [ -f "$img" ]; then
-        local img_width img_height
-        if is_video "$img"; then # Not check resolution for videos, just let em pass
-            img_width=$min_width_desired
-            img_height=$min_height_desired
+    while (( w * factor < max_w || h * factor < max_h )) && (( factor < 8 )); do factor=$((factor * 2)); done
+    dir="$STATE_DIR/user/generated/wallpaper/ampliados"
+    out="$dir/$(sha1sum < "$img" | cut -c1-16)-${factor}x.png"
+    mkdir -p "$dir"
+    if [ ! -f "$out" ]; then
+        notify-send -a "Fondo de pantalla" "Mejorando la imagen…" "Es de ${w}x${h}; tarda unos segundos"
+        if timeout 90 waifu2x-ncnn-vulkan -i "$img" -o "$out.tmp.png" -s "$factor" -n 1 >/dev/null 2>&1 && magick identify "$out.tmp.png" &>/dev/null; then
+            mv "$out.tmp.png" "$out"
         else
-            img_width=$(identify -format "%w" "$img" 2>/dev/null)
-            img_height=$(identify -format "%h" "$img" 2>/dev/null)
-        fi
-        if [[ "$img_width" -lt "$min_width_desired" || "$img_height" -lt "$min_height_desired" ]]; then
-            action=$(notify-send "Upscale?" \
-                "Image resolution (${img_width}x${img_height}) is lower than screen resolution (${min_width_desired}x${min_height_desired})" \
-                -A "open_upscayl=Open Upscayl"\
-                -a "Wallpaper switcher")
-            if [[ "$action" == "open_upscayl" ]]; then
-                if command -v upscayl &>/dev/null; then
-                    nohup upscayl > /dev/null 2>&1 &
-                else
-                    action2=$(notify-send \
-                        -a "Wallpaper switcher" \
-                        -c "im.error" \
-                        -A "install_upscayl=Install Upscayl (Arch)" \
-                        "Install Upscayl?" \
-                        "yay -S upscayl-bin")
-                    if [[ "$action2" == "install_upscayl" ]]; then
-                        kitty -1 yay -S upscayl-bin
-                        if command -v upscayl &>/dev/null; then
-                            nohup upscayl > /dev/null 2>&1 &
-                        fi
-                    fi
-                fi
-            fi
+            rm -f "$out.tmp.png"
+            notify-send -a "Fondo de pantalla" "No se pudo mejorar la imagen" "Se pone la original"
+            echo "$img"; return
         fi
     fi
+    touch "$out"
+    ls -t "$dir"/*.png | tail -n +21 | xargs -r -d '\n' rm -f # Se guardan las 20 últimas
+    echo "$out"
 }
 
 CUSTOM_DIR="$XDG_CONFIG_HOME/hypr/custom"
@@ -196,7 +186,7 @@ switch() {
             exit 0
         fi
 
-        check_and_prompt_upscale "$imgpath" &
+        imgpath="$(upscale_if_small "$imgpath")"
         kill_existing_mpvpaper
 
         if is_video "$imgpath"; then

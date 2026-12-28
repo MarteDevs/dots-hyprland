@@ -11,6 +11,7 @@ import Quickshell.Services.Pipewire
 Singleton {
     id: root
 
-    property bool screenSharing: Pipewire.linkGroups.values.filter(pwlg => pwlg.source.type === PwNodeType.VideoSource).map(pwlg => pwlg.target)
+    // El portal crea este nodo solo mientras una aplicación recibe la pantalla o una ventana (la cámara no cuenta)
+    readonly property bool screenSharing: Pipewire.nodes.values.some(node => node.name === "xdg-desktop-portal-hyprland")
     property bool micActive: Pipewire.linkGroups.values.filter(pwlg => pwlg.source.type === PwNodeType.AudioSource && pwlg.target.type === PwNodeType.AudioInStream).map(pwlg => pwlg.target)
 }
