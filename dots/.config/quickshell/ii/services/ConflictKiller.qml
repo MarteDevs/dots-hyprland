@@ -24,7 +24,10 @@ Singleton {
 
     Process {
         id: checkConflictsProc
-        command: ["bash", "-c", `echo "$(pidof kded6);$(pidof mako dunst)"`]
+        // Running is harmless, KDE apps start kded6. It's a conflict only if it holds the D-Bus name the shell needs.
+        // Waits for the shell to have claimed its own names
+        command: ["bash", "-c", `sleep 5; owner() { busctl --user status "$1" 2>/dev/null | sed -n 's/^Comm=//p'; }
+            echo "$(owner org.kde.StatusNotifierWatcher | grep -x kded6);$(owner org.freedesktop.Notifications | grep -xE 'mako|dunst')"`]
         stdout: StdioCollector {
             onStreamFinished: {
                 const output = this.text;
