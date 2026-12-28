@@ -93,8 +93,7 @@ def arrange(img, sw, sh, widgets):
             layout = {**m, **s}
             if not fits(layout, sw, sh):
                 continue
-            # The clock has no card behind it, so detail under it also hurts legibility
-            cost = sum(cut(score, b).sum() * (1.5 if n == "clock" else 1) for n, b in layout.items())
+            cost = sum(cut(score, b).sum() for b in layout.values())
             if main and m[main[-1]["name"]][1] == TOP:
                 cost *= ROW_COST
             if best is None or cost < best[0]:

@@ -14,7 +14,8 @@ AbstractBackgroundWidget {
 
     configEntryName: "clock"
 
-    implicitHeight: contentColumn.implicitHeight
+    readonly property bool card: !GlobalStates.screenLocked && clockStyle === "digital" // Same glass as the other widgets, readable on any wallpaper
+    implicitHeight: contentColumn.implicitHeight + (card ? 8 : 0)
     implicitWidth: Math.max(184, contentColumn.implicitWidth) // As wide as the cards, so they line up
 
     readonly property string clockStyle: GlobalStates.screenLocked ? Config.options.background.widgets.clock.styleLocked : Config.options.background.widgets.clock.style
@@ -37,6 +38,15 @@ AbstractBackgroundWidget {
         if (root.x > root.scaledScreenWidth * 2 / 3)
             return Text.AlignRight;
         return Text.AlignHCenter;
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        visible: root.card && root.shouldShow
+        radius: Appearance.rounding.normal
+        color: ColorUtils.applyAlpha(Appearance.colors.colLayer0, 0.72)
+        border.width: 1
+        border.color: ColorUtils.applyAlpha(Appearance.colors.colOnLayer0, 0.2)
     }
 
     Column {
@@ -67,7 +77,7 @@ AbstractBackgroundWidget {
             anchors.horizontalCenter: parent.horizontalCenter
             shown: root.clockStyle === "digital" && (root.shouldShow)
             fade: false
-            layer.enabled: true
+            layer.enabled: !root.card
             layer.effect: DropShadow { // Readable on busy wallpapers
                 radius: 12
                 samples: radius * 2 + 1
@@ -76,7 +86,7 @@ AbstractBackgroundWidget {
                 transparentBorder: true
             }
             sourceComponent: DigitalClock {
-                colText: root.colText
+                colText: root.card ? Appearance.colors.colOnLayer0 : root.colText
                 textHorizontalAlignment: root.textHorizontalAlignment
             }
         }

@@ -41,7 +41,7 @@ ColumnLayout {
         sourceComponent: ClockText {
             id: timeTextBottom
             text: DateTime.time.split(":")[1].split(" ")[0].padStart(2, "0")
-            color: clockColumn.locked ? Appearance.colors.colPrimary : clockColumn.colText
+            color: Appearance.colors.colPrimary
             horizontalAlignment: clockColumn.textHorizontalAlignment
             font {
                 pixelSize: timeTextTop.font.pixelSize
@@ -59,7 +59,7 @@ ColumnLayout {
         Layout.fillWidth: true
         text: clockColumn.locked ? DateTime.clock.date.toLocaleDateString(Qt.locale(), Locale.LongFormat) : DateTime.longDate
         font.pixelSize: clockColumn.locked ? 28 : 20
-        font.weight: clockColumn.locked ? 500 : 350
+        font.weight: 500
         color: clockColumn.locked && !clockColumn.isVertical ? Appearance.colors.colPrimary : clockColumn.colText
         horizontalAlignment: clockColumn.textHorizontalAlignment
     }
