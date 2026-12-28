@@ -46,6 +46,8 @@ aplicar)
   read -rp "¿Aplicar? [s/N] " r; [[ "$r" == [sS] ]] || { echo "Cancelado."; exit 0; }
   copia="$HOME/Respaldos/mi-escritorio-$(date +%F-%H%M%S)"; mkdir -p "$copia"
   copiar --backup --backup-dir="$copia"
+  # Hyprland pierde de vista los archivos reemplazados y seguiría con la versión anterior
+  [ "$DESTINO" != "$HOME/.config" ] || hyprctl reload config-only >/dev/null || true
   echo "Hecho. Lo reemplazado está en $copia" ;;
 *) echo "Uso: mi-escritorio estado | traer | aplicar"; exit 1 ;;
 esac
