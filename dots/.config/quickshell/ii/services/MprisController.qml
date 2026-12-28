@@ -18,7 +18,7 @@ Singleton {
 	id: root;
 	property list<MprisPlayer> players: Mpris.players.values.filter(player => isRealPlayer(player));
 	property MprisPlayer trackedPlayer: null;
-	property MprisPlayer activePlayer: trackedPlayer ?? Mpris.players.values[0] ?? null;
+	property MprisPlayer activePlayer: (trackedPlayer && isRealPlayer(trackedPlayer) ? trackedPlayer : null) ?? players.find(p => p.isPlaying) ?? players[0] ?? null;
 	signal trackChanged(reverse: bool);
 
 	property bool __reverse: false;
@@ -26,7 +26,7 @@ Singleton {
 	property var activeTrack;
 
 	readonly property bool hasActivePlasmaIntegration: Mpris.players.values.some(
-		p => p.dbusName?.startsWith('org.mpris.MediaPlayer2.plasma-browser-integration')
+		p => p.dbusName?.startsWith('org.mpris.MediaPlayer2.plasma-browser-integration') && p.trackTitle
 	)
 	function isRealPlayer(player) {
         if (!Config.options.media.filterDuplicatePlayers) {
@@ -71,7 +71,8 @@ Singleton {
 			}
 
 			function onPlaybackStateChanged() {
-				if (root.trackedPlayer !== modelData) root.trackedPlayer = modelData;
+				// The browser's own bus flaps on every track and shows the previous title
+				if (root.trackedPlayer !== modelData && root.isRealPlayer(modelData)) root.trackedPlayer = modelData;
 			}
 		}
 	}
