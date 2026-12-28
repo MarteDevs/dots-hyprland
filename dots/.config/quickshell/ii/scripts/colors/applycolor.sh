@@ -52,10 +52,7 @@ apply_kitty() {
   mv -f "$tmp" "$destino"
 
   # Reload
-  if ! pgrep -f kitty >/dev/null; then
-    return
-  fi
-  kill -SIGUSR1 $(pidof kitty)
+  pkill -USR1 -x kitty # Not kill $(pidof): IFS is a newline here, so several PIDs would reach it as one
 }
 
 apply_anyterm() {
