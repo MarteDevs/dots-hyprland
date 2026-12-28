@@ -1,0 +1,6 @@
+# Espacio de trabajo: código a la izquierda, agente a la derecha, pruebas abajo
+layout splits
+launch --title código
+launch --location=vsplit --title agente fish -C claude
+launch --location=hsplit --title pruebas
+focus_matching_window title:código

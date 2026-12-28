@@ -1,0 +1,37 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "kitty-direct",
+    "source": "~/.config/fastfetch/espadas.png",
+    "position": "top",
+    "width": 20,
+    "height": 11,
+    "padding": { "top": 0, "left": 16, "right": 0 }
+  },
+  "display": {
+    "separator": " ▸ ",
+    "color": { "keys": "38;2;127;224;255", "title": "38;2;255;217;138", "separator": "38;2;255;217;138" },
+    "key": { "width": 10 },
+    "percent": { "type": 3 },
+    "bar": { "char": { "elapsed": "▰", "total": "▱" }, "width": 10 }
+  },
+  "modules": [
+    { "type": "custom", "format": "⚔  L I N K   S T A R T  ⚔", "outputColor": "38;2;255;217;138" },
+    "title",
+    { "type": "custom", "format": "◆ ━━━━ SISTEMA CARDINAL ━━━━ ◆", "outputColor": "38;2;141;145;153" },
+    { "type": "os",       "key": "󰣇 Mundo" },
+    { "type": "host",     "key": "󰌢 Avatar" },
+    { "type": "kernel",   "key": " Núcleo" },
+    { "type": "uptime",   "key": "󰅐 Tiempo" },
+    { "type": "custom", "format": "◆ ━━━━━ ESTADÍSTICAS ━━━━━ ◆", "outputColor": "38;2;141;145;153" },
+    { "type": "cpu",      "key": "󰻠 Fuerza", "temp": true, "format": "{name} {temperature}" },
+    { "type": "gpu",      "key": "󰢮 Magia", "temp": true, "format": "{vendor} {type} {temperature}" },
+    { "type": "memory",   "key": "󰍛 MP", "format": "{used} / {total} ({percentage})" },
+    { "type": "disk",     "key": "󰋊 Bóveda", "format": "{size-used}/{size-total} {filesystem}", "folders": ["/", "/run/media/marte/Desarrollo", "/run/media/marte/Multimedia", "/run/media/marte/Documentos"] },
+    { "type": "display",  "key": "󰍹 Visión", "format": "{width}x{height} @ {refresh-rate}Hz {type}" },
+    { "type": "battery",  "key": "󰁹 HP", "format": "{capacity-bar} {capacity} {status}" },
+    { "type": "localip",  "key": "󰩟 Enlace", "showPrefixLen": false },
+    "break",
+    { "type": "colors", "symbol": "diamond", "paddingLeft": 0 }
+  ]
+}

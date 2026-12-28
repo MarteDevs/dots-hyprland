@@ -1,0 +1,73 @@
+# Espacio de trabajo
+dev [carpeta] | Abre una ventana nueva con 3 paneles: código (izquierda), agente Claude (derecha) y pruebas (abajo). Sin carpeta usa la actual.
+cc | Abre Claude Code en la carpeta actual.
+ccc | Continúa la última conversación de Claude en esta carpeta.
+ccr | Muestra una lista de conversaciones anteriores para retomar una.
+wt <rama> [base] | Crea una copia aislada del repositorio (worktree) con una rama nueva y entra en ella. Cada subagente trabaja en la suya sin pisar a los demás.
+wtl | Lista los worktrees del repositorio.
+wtx <rama> | Elimina el worktree de esa rama. Git se niega si tiene cambios sin guardar; la rama se conserva.
+ayuda [tema] | Muestra esta guía. Con un tema (kitty, git, archivos, herramientas) muestra solo esa sección.
+
+# Atajos de kitty (Ctrl+Espacio, soltar, y la tecla)
+Ctrl+Espacio d | Divide el panel en vertical, en la misma carpeta.
+Ctrl+Espacio s | Divide el panel en horizontal, en la misma carpeta.
+Ctrl+Espacio a | Abre Claude en un panel nuevo a la derecha.
+Ctrl+Espacio z | Maximiza el panel actual; repetir lo restaura.
+Ctrl+Espacio f | Muestra un número sobre cada panel y saltas al que elijas.
+Ctrl+Espacio x | Intercambia de sitio el panel actual con otro.
+Ctrl+Espacio r | Modo redimensionar: ajusta el tamaño del panel con las flechas.
+Ctrl+Espacio n | Cambia la disposición de los paneles (divisiones, apilado, columnas).
+Ctrl+Espacio t | Abre una pestaña nueva en la misma carpeta.
+Ctrl+Espacio w | Cierra el panel actual.
+Ctrl+Espacio 1-4 | Va a la pestaña 1, 2, 3 o 4.
+Ctrl+Espacio g | Abre lazygit encima de la ventana; al salir vuelves al panel.
+Ctrl+Espacio b | Abre btop (monitor de recursos) encima de la ventana.
+Ctrl+Espacio y | Abre yazi (explorador de archivos) encima de la ventana.
+Ctrl+Shift+flechas | Mueve el foco entre paneles.
+Ctrl+Shift+H | Abre todo el historial de la terminal para leerlo con calma.
+Ctrl+Shift+Z / X | Salta al prompt anterior / siguiente dentro del historial.
+Ctrl+F | Busca texto en lo que hay en pantalla.
+Ctrl + / Ctrl - | Aumenta / reduce el tamaño de la letra. Ctrl+0 la restablece.
+
+# Git
+gs | git status -sb: estado resumido con la rama.
+gd | git diff: cambios sin preparar, con colores de delta.
+gds | git diff --staged: cambios ya preparados para el commit.
+gl | Últimos 20 commits en forma de grafo con ramas.
+gp | git pull --rebase: trae cambios sin crear commits de merge.
+g | Atajo de git.
+lg | Abre lazygit, el panel interactivo de git.
+n / N (dentro de un diff) | Salta al cambio siguiente / anterior (delta).
+
+# Archivos y búsqueda
+ll | Lista detallada con estado de git en cada archivo.
+la | Igual que ll, incluyendo archivos ocultos.
+lt | Árbol de carpetas de 2 niveles.
+cat archivo | Muestra el archivo con colores y números de línea (bat).
+rg texto | Busca texto dentro de los archivos del proyecto, ignorando mayúsculas si todo va en minúscula.
+cd nombre | Salta a una carpeta que ya visitaste, aunque escribas solo parte del nombre (zoxide). Con una ruta completa funciona como siempre.
+cdi | Elige con fzf entre las carpetas que más usas.
+buscar [texto] | Busca archivos y carpetas por nombre en tu home y en los discos montados, con vista previa. Enter abre el resultado; Alt+Enter abre su carpeta.
+buscart <texto> [carpeta] | Busca texto dentro de los archivos de una carpeta (la actual si no pones ninguna), con vista previa de la línea. Enter abre el archivo.
+locate nombre | Búsqueda instantánea por nombre en tu home y el sistema (plocate). No incluye los discos de /run/media; para esos usa buscar.
+Ctrl+R | Busca en el historial de comandos con filtros (atuin).
+Ctrl+T | Elige un archivo con fzf y lo escribe en la línea.
+Alt+C | Elige una carpeta con fzf y entra en ella.
+
+# Dolphin (explorador de archivos)
+Ctrl+F | Busca archivos por nombre dentro de la carpeta actual.
+Ctrl+L | Edita la ruta escribiéndola a mano.
+Alt+. | Muestra u oculta los archivos ocultos.
+F4 | Abre u oculta una terminal integrada en la carpeta actual.
+F3 | Divide la ventana en dos paneles para copiar o mover entre carpetas.
+F9 | Muestra u oculta el panel de lugares.
+Ctrl+T | Abre una pestaña nueva.
+Ctrl+Shift+N | Crea una carpeta nueva.
+Alt+Enter | Muestra las propiedades del archivo seleccionado.
+
+# Herramientas
+memoria | Muestra la RAM por programa; Tab marca, Enter cierra los marcados (pide confirmación). Con -l solo lista.
+direnv allow | Autoriza el .envrc de la carpeta actual; desde entonces carga sus variables al entrar y las quita al salir.
+y | Abre yazi, el explorador de archivos con vista previa. Flechas para moverte; al salir con q te quedas en esa carpeta (con Q, no).
+btop | Monitor de CPU, memoria, disco y procesos.
+claude | Asistente de código en la terminal.

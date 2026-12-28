@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="560" viewBox="0 0 480 560">
+  <defs>
+    <linearGradient id="noche" x1="0" x2="1"><stop offset="0" stop-color="#05060f"/><stop offset=".5" stop-color="#1b2250"/><stop offset="1" stop-color="#05060f"/></linearGradient>
+    <linearGradient id="hielo" x1="0" x2="1"><stop offset="0" stop-color="#9fd8ff"/><stop offset=".5" stop-color="#f4fbff"/><stop offset="1" stop-color="#8cc4ff"/></linearGradient>
+    <linearGradient id="oro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#c8923a"/></linearGradient>
+    <radialGradient id="aura" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4fd0ff" stop-opacity=".30"/><stop offset=".6" stop-color="#4fd0ff" stop-opacity=".05"/><stop offset="1" stop-color="#4fd0ff" stop-opacity="0"/></radialGradient>
+    <filter id="brillo" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g transform="translate(240,290)">
+    <circle r="238" fill="url(#aura)"/>
+  </g>
+
+  <!-- Espada de la noche -->
+  <g transform="translate(240,300) rotate(26) scale(1.12)" filter="url(#brillo)">
+    <polygon points="0,-262 14,-236 14,40 -14,40 -14,-236" fill="url(#noche)" stroke="#59c9ff" stroke-width="2.2"/>
+    <path d="M0,-250V36" stroke="#59c9ff" stroke-opacity=".6" stroke-width="1.6"/>
+    <g fill="#bfe9ff"><circle cx="-6" cy="-150" r="1.6"/><circle cx="7" cy="-90" r="1.3"/><circle cx="-5" cy="-30" r="1.5"/><circle cx="6" cy="10" r="1.2"/><circle cx="-4" cy="-205" r="1.2"/></g>
+    <polygon points="-46,40 -24,30 24,30 46,40 34,54 -34,54" fill="#0b0d1c" stroke="url(#oro)" stroke-width="2.5"/>
+    <rect x="-7" y="54" width="14" height="66" rx="3" fill="#0b0d1c" stroke="#59c9ff" stroke-width="1.5"/>
+    <path d="M-7,66l14,8M-7,80l14,8M-7,94l14,8M-7,108l14,8" stroke="#59c9ff" stroke-opacity=".7"/>
+    <circle cx="0" cy="128" r="10" fill="#0b0d1c" stroke="url(#oro)" stroke-width="2.5"/>
+  </g>
+
+  <!-- Espada de la rosa -->
+  <g transform="translate(240,300) rotate(-26) scale(1.12)" filter="url(#brillo)">
+    <polygon points="0,-262 14,-236 14,40 -14,40 -14,-236" fill="url(#hielo)" fill-opacity=".92" stroke="#ffffff" stroke-width="2.2"/>
+    <path d="M0,-250V36" stroke="#6fb4ff" stroke-opacity=".7" stroke-width="1.6"/>
+    <path d="M-14,-236l14,-26l14,26" fill="none" stroke="#ffffff" stroke-width="1"/>
+    <polygon points="-46,40 -24,30 24,30 46,40 34,54 -34,54" fill="#e9f6ff" stroke="url(#oro)" stroke-width="2.5"/>
+    <g transform="translate(0,43)" fill="#7ab7ff" stroke="#ffffff" stroke-width=".8">
+      <ellipse cx="0" cy="-6" rx="3.4" ry="5.2"/><ellipse cx="0" cy="-6" rx="3.4" ry="5.2" transform="rotate(72)"/><ellipse cx="0" cy="-6" rx="3.4" ry="5.2" transform="rotate(144)"/><ellipse cx="0" cy="-6" rx="3.4" ry="5.2" transform="rotate(216)"/><ellipse cx="0" cy="-6" rx="3.4" ry="5.2" transform="rotate(288)"/>
+      <circle r="2.2" fill="#fff"/>
+    </g>
+    <rect x="-7" y="54" width="14" height="66" rx="3" fill="#dff1ff" stroke="#6fb4ff" stroke-width="1.5"/>
+    <path d="M-7,66l14,-8M-7,80l14,-8M-7,94l14,-8M-7,108l14,-8" stroke="#6fb4ff" stroke-opacity=".8"/>
+    <circle cx="0" cy="128" r="10" fill="#e9f6ff" stroke="url(#oro)" stroke-width="2.5"/>
+  </g>
+</svg>

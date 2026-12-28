@@ -31,3 +31,4 @@ if status is-interactive
         alias ssh 'kitten ssh'
     end
 end
+fish_add_path ~/.local/bin

@@ -6,7 +6,9 @@ cd "$(dirname "$(readlink -f "$0")")"
 RAMA=mi-escritorio
 ORIGEN="${MI_ESCRITORIO_ORIGEN:-dots/.config}"
 DESTINO="${MI_ESCRITORIO_DESTINO:-$HOME/.config}"
-RUTAS=(quickshell/ii hypr/hyprland hypr/hypridle.conf)
+RUTAS=(quickshell/ii hypr/hyprland hypr/hypridle.conf hypr/custom
+       kitty/kitty.conf kitty/agentes.conf kitty/sesiones starship.toml btop/btop.conf yazi/theme.toml fastfetch
+       fish/config.fish fish/conf.d/agentes.fish fish/functions ayuda-terminal/comandos.txt)
 # Los genera el escritorio o tienen ajustes locales: nunca se pisan
 EXCLUIR=(--exclude=/hypr/hyprland/colors.lua --exclude=/quickshell/ii/translations/en_US.json
          --exclude=/quickshell/ii/scripts/colors/random/random_danbooru_wall.sh)

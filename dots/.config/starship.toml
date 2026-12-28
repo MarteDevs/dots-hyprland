@@ -1,103 +1,76 @@
-# Don't print a new line at the start of the prompt
-add_newline = false
-# Pipes ╰─ ╭─
-# Powerline symbols                                     
-# Wedges 🭧🭒 🭣🭧🭓
-# Random noise 🬖🬥🬔🬗
-# Cool stuff 󰜥   
-
-# format = """
-# $directory $fill $git_branch $cmd_duration
-#  $character"""
+# Marco con esquina y pastillas unidas por una línea. El diseño anterior está en ~/Respaldos/terminal-2026-12-27
+# Los colores 232-255 los pone el fondo de pantalla (scripts/colors/terminal/kitty-theme.conf)
+add_newline = true
 format = """
-$cmd_duration $directory$git_branch
-  $character"""
+[╭─](fg:255)[](fg:255)[ ](fg:240 bg:255)[](fg:255)$directory$git_branch$git_status$git_commit$nodejs$python$golang$rust$docker_context$fill$jobs$cmd_duration$time[─╮](fg:255)
+[╰─](fg:255)$character"""
 
 [fill]
-symbol = '-'
-style = 'fg:245'
+symbol = ' '
 
-# Replace the "❯" symbol in the prompt with "➜"
-[character]                            # The name of the module we are configuring is "character"
-success_symbol = "[ ](bold fg:243)"
-error_symbol = "[ ](bold fg:244)"
-
-# Disable the package module, hiding it from the prompt completely
-[package]
-disabled = true
-
-[git_branch]
-style = "bg: 252"
-symbol = "󰘬"
-truncation_length = 12
-truncation_symbol = ""
-format = " 󰜥 [](bold fg:252)[$symbol $branch(:$remote_branch)](fg:235 bg:252)[ ](bold fg:252)"
-
-[git_commit]
-commit_hash_length = 4
-tag_symbol = " "
-
-[git_state]
-format = '[\($state( $progress_current of $progress_total)\)]($style) '
-cherry_pick = "[🍒 PICKING](bold red)"
-
-[git_status]
-conflicted = " 🏳 "
-ahead = " 🏎💨 "
-behind = " 😰 "
-diverged = " 😵 "
-untracked = " 🤷 ‍"
-stashed = " 📦 "
-modified = " 📝 "
-staged = '[++\($count\)](green)'
-renamed = " ✍️ "
-deleted = " 🗑 "
-
-[hostname]
-ssh_only = false
-format =  "[•$hostname](bg:252 bold fg:235)[](bold fg:252)"
-trim_at = ".companyname.com"
-disabled = false
-
-[line_break]
-disabled = false
-
-[memory_usage]
-disabled = true
-threshold = -1
-symbol = " "
-style = "bold dimmed green"
-
-[time]
-disabled = true
-format = '🕙[\[ $time \]]($style) '
-time_format = "%T"
-
-[username]
-style_user = "bold bg:252 fg:235"
-style_root = "red bold"
-format = "[](bold fg:252)[$user]($style)"
-disabled = false
-show_always = true
+[character]
+success_symbol = '[❯](bold fg:255)'
+error_symbol = '[❯](bold fg:244)'
 
 [directory]
-home_symbol = " "
-read_only = "  "
-style = "bg:255 fg:240"
 truncation_length = 2
-truncation_symbol = ".../"
-format = '[](bold fg:255)[󰉋 → $path]($style)[](bold fg:255)'
+truncation_symbol = '…/'
+read_only = ' '
+read_only_style = 'fg:235 bg:252'
+format = '[─](fg:255)[](fg:252)[ $path](fg:235 bg:252)[$read_only]($read_only_style)[](fg:252)'
 
+# La pastilla de Git la abre git_branch y la cierra git_commit, que sale en todo repositorio con algún commit
+[git_branch]
+symbol = ''
+truncation_length = 24
+format = '[─](fg:255)[](fg:251)[$symbol $branch](fg:236 bg:251)'
 
-[directory.substitutions]
-"Desktop" = "  "
-"Documents" = "  "
-"Downloads" = "  "
-"Music" = " 󰎈 "
-"Pictures" = "  "
-"Videos" = "  "
-"GitHub" = " 󰊤 "
+[git_status]
+format = '([$ahead_behind$staged$modified$untracked$deleted$renamed$conflicted](fg:236 bg:251))'
+ahead = ' ⇡$count'
+behind = ' ⇣$count'
+diverged = ' ⇡$ahead_count⇣$behind_count'
+staged = ' +$count'
+modified = ' ●$count'
+untracked = ' ?$count'
+deleted = ' ✘$count'
+renamed = ' »$count'
+conflicted = ' !$count'
+
+[git_commit]
+only_detached = false
+tag_disabled = true
+format = '[](fg:251)'
+
+[docker_context]
+format = '[─](fg:255)[](fg:6)[ $context](fg:240 bg:6)[](fg:6)'
+
+[jobs]
+threshold = 1
+symbol = ''
+format = '[](fg:252)[$symbol $number](fg:235 bg:252)[](fg:252)[─](fg:255)'
 
 [cmd_duration]
-min_time = 0
-format = '[](bold fg:252)[󰪢 $duration](bold bg:252 fg:235)[](bold fg:252)'
+min_time = 2000
+format = '[](fg:252)[ $duration](fg:235 bg:252)[](fg:252)[─](fg:255)'
+
+[time]
+disabled = false
+time_format = '%H:%M'
+format = '[](fg:252)[ $time](fg:235 bg:252)[](fg:252)'
+
+[nodejs]
+version_format = 'v${major}.${minor}'
+format = '[─](fg:255)[](fg:6)[ $version](fg:240 bg:6)[](fg:6)'
+
+[python]
+version_format = 'v${major}.${minor}'
+format = '[─](fg:255)[](fg:6)[ $version](fg:240 bg:6)[](fg:6)'
+
+[golang]
+version_format = 'v${major}.${minor}'
+format = '[─](fg:255)[](fg:6)[ $version](fg:240 bg:6)[](fg:6)'
+
+[rust]
+version_format = 'v${major}.${minor}'
+format = '[─](fg:255)[](fg:6)[ $version](fg:240 bg:6)[](fg:6)'
