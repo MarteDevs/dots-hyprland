@@ -10,6 +10,7 @@ BackgroundCard {
     id: root
 
     configEntryName: "resources"
+    property bool showBattery: false
 
     component Gauge: ColumnLayout {
         id: gauge
@@ -48,6 +49,13 @@ BackgroundCard {
     RowLayout {
         Layout.fillWidth: true
 
+        Gauge {
+            visible: root.showBattery && Battery.available
+            icon: Battery.isCharging ? "bolt" : "battery_android_full"
+            value: Battery.percentage
+            warningThreshold: Battery.isLow && !Battery.isCharging ? 0 : 2 // Here low is the bad end
+            label: `${Math.round(Battery.percentage * 100)}%`
+        }
         Gauge {
             icon: "planner_review"
             value: ResourceUsage.cpuUsage

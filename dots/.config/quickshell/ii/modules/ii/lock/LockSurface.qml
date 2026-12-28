@@ -9,6 +9,7 @@ import qs.modules.common.widgets
 import qs.modules.common.functions
 import qs.modules.common.panels.lock
 import qs.modules.ii.bar as Bar
+import qs.modules.ii.background.widgets.calendar
 import qs.modules.ii.background.widgets.media
 import qs.modules.ii.background.widgets.resources
 import Quickshell
@@ -230,19 +231,18 @@ MouseArea {
         }
     }
 
-    // Music and resources. Drawn here rather than on the background, which gets no clicks while locked
+    // Drawn here rather than on the background, which gets no clicks while locked.
+    // With the clock on the left all of them go under it, with a centered clock only the music fits
     FocusScope {
-        id: widgetRow
-        anchors {
-            horizontalCenter: parent.horizontalCenter
-            bottom: mainIsland.top
-            bottomMargin: 20
-        }
-        width: resourcesWidget.x + resourcesWidget.width
-        height: Math.max(mediaWidget.visible ? mediaWidget.height : 0, resourcesWidget.height)
+        id: widgetColumn
+        readonly property bool aside: !Config.options.lock.centerClock
+        x: aside ? 48 : (root.width - width) / 2
+        y: (aside ? root.height : mainIsland.y) - height - 20
+        width: mediaWidget.width
+        height: aside ? calendarWidget.homeY + calendarWidget.height : mediaWidget.height
         scale: root.toolbarScale
         opacity: root.toolbarOpacity
-        // Clicking a music button must not stop the password from being typed
+        // Clicking a widget must not stop the password from being typed
         onActiveFocusChanged: if (activeFocus) root.forceFieldFocus()
 
         MediaWidget {
@@ -255,7 +255,7 @@ MouseArea {
             visibleWhenLocked: true
             draggable: false
             homeX: 0
-            homeY: (widgetRow.height - height) / 2
+            homeY: 0
         }
         ResourcesWidget {
             id: resourcesWidget
@@ -266,8 +266,25 @@ MouseArea {
             wallpaperScale: 1
             visibleWhenLocked: true
             draggable: false
-            homeX: mediaWidget.visible ? mediaWidget.width + 10 : 0
-            homeY: (widgetRow.height - height) / 2
+            visible: widgetColumn.aside
+            showBattery: true
+            width: mediaWidget.width
+            homeX: 0
+            homeY: mediaWidget.visible ? mediaWidget.height + 10 : 0
+        }
+        CalendarWidget {
+            id: calendarWidget
+            screenWidth: root.width
+            screenHeight: root.height
+            scaledScreenWidth: root.width
+            scaledScreenHeight: root.height
+            wallpaperScale: 1
+            visibleWhenLocked: true
+            draggable: false
+            visible: widgetColumn.aside
+            width: mediaWidget.width
+            homeX: 0
+            homeY: resourcesWidget.homeY + resourcesWidget.height + 10
         }
     }
 

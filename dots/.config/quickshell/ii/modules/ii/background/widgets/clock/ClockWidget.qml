@@ -18,14 +18,17 @@ AbstractBackgroundWidget {
 
     readonly property string clockStyle: GlobalStates.screenLocked ? Config.options.background.widgets.clock.styleLocked : Config.options.background.widgets.clock.style
     readonly property bool forceCenter: (GlobalStates.screenLocked && Config.options.lock.centerClock)
+    readonly property bool lockedAside: GlobalStates.screenLocked && !Config.options.lock.centerClock // On the left, above the lock screen's widgets
     readonly property bool shouldShow: (!Config.options.background.widgets.clock.showOnlyWhenLocked || GlobalStates.screenLocked)
     property bool wallpaperSafetyTriggered: false
     needsColText: clockStyle === "digital"
-    x: forceCenter ? ((root.screenWidth - root.width) / 2) : homeX
-    y: forceCenter ? root.screenHeight * 0.12 : homeY // Near the top, so the wallpaper's subject stays visible
+    x: forceCenter ? ((root.screenWidth - root.width) / 2) : lockedAside ? 48 : homeX
+    y: (forceCenter || lockedAside) ? root.screenHeight * 0.04 : homeY
     visibleWhenLocked: true
 
     property var textHorizontalAlignment: {
+        if (root.lockedAside)
+            return Text.AlignLeft;
         if (!Config.options.background.widgets.clock.digital.adaptiveAlignment || root.forceCenter || Config.options.background.widgets.clock.digital.vertical) 
             return Text.AlignHCenter;
         if (root.x < root.scaledScreenWidth / 3)
@@ -69,7 +72,7 @@ AbstractBackgroundWidget {
             }
         }
         StatusRow {
-            anchors.horizontalCenter: parent.horizontalCenter
+            x: root.lockedAside ? 0 : (parent.width - width) / 2
         }
     }
 
