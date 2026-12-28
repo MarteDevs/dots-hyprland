@@ -9,6 +9,8 @@ import qs.modules.common.widgets
 import qs.modules.common.functions
 import qs.modules.common.panels.lock
 import qs.modules.ii.bar as Bar
+import qs.modules.ii.background.widgets.media
+import qs.modules.ii.background.widgets.resources
 import Quickshell
 import Quickshell.Services.SystemTray
 
@@ -225,6 +227,47 @@ MouseArea {
                 }
                 color: confirmButton.enabled ? Appearance.colors.colOnPrimary : Appearance.colors.colSubtext
             }
+        }
+    }
+
+    // Music and resources. Drawn here rather than on the background, which gets no clicks while locked
+    FocusScope {
+        id: widgetRow
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            bottom: mainIsland.top
+            bottomMargin: 20
+        }
+        width: resourcesWidget.x + resourcesWidget.width
+        height: Math.max(mediaWidget.visible ? mediaWidget.height : 0, resourcesWidget.height)
+        scale: root.toolbarScale
+        opacity: root.toolbarOpacity
+        // Clicking a music button must not stop the password from being typed
+        onActiveFocusChanged: if (activeFocus) root.forceFieldFocus()
+
+        MediaWidget {
+            id: mediaWidget
+            screenWidth: root.width
+            screenHeight: root.height
+            scaledScreenWidth: root.width
+            scaledScreenHeight: root.height
+            wallpaperScale: 1
+            visibleWhenLocked: true
+            draggable: false
+            homeX: 0
+            homeY: (widgetRow.height - height) / 2
+        }
+        ResourcesWidget {
+            id: resourcesWidget
+            screenWidth: root.width
+            screenHeight: root.height
+            scaledScreenWidth: root.width
+            scaledScreenHeight: root.height
+            wallpaperScale: 1
+            visibleWhenLocked: true
+            draggable: false
+            homeX: mediaWidget.visible ? mediaWidget.width + 10 : 0
+            homeY: (widgetRow.height - height) / 2
         }
     }
 
