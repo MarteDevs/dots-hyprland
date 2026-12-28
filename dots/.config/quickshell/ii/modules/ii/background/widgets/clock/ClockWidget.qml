@@ -22,7 +22,7 @@ AbstractBackgroundWidget {
     property bool wallpaperSafetyTriggered: false
     needsColText: clockStyle === "digital"
     x: forceCenter ? ((root.screenWidth - root.width) / 2) : homeX
-    y: forceCenter ? ((root.screenHeight - root.height) / 2) : homeY
+    y: forceCenter ? root.screenHeight * 0.12 : homeY // Near the top, so the wallpaper's subject stays visible
     visibleWhenLocked: true
 
     property var textHorizontalAlignment: {

@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import qs
 import qs.services
 import qs.modules.common
 import QtQuick
@@ -9,7 +10,9 @@ ColumnLayout {
     id: clockColumn
     spacing: 4
 
-    property bool isVertical: Config.options.background.widgets.clock.digital.vertical
+    // The lock screen has room for one big line, to be read from afar
+    readonly property bool locked: GlobalStates.screenLocked
+    property bool isVertical: Config.options.background.widgets.clock.digital.vertical && !locked
     property color colText: Appearance.colors.colOnSecondaryContainer
     property var textHorizontalAlignment: Text.AlignHCenter
 
@@ -20,8 +23,8 @@ ColumnLayout {
         color: clockColumn.colText
         horizontalAlignment: Text.AlignHCenter
         font {
-            pixelSize: Config.options.background.widgets.clock.digital.font.size
-            weight: Config.options.background.widgets.clock.digital.font.weight
+            pixelSize: clockColumn.locked ? 150 : Config.options.background.widgets.clock.digital.font.size
+            weight: clockColumn.locked ? 650 : Config.options.background.widgets.clock.digital.font.weight
             family: Config.options.background.widgets.clock.digital.font.family
             variableAxes: ({
                     "wdth": Config.options.background.widgets.clock.digital.font.width,
@@ -54,8 +57,10 @@ ColumnLayout {
         visible: Config.options.background.widgets.clock.digital.showDate
         Layout.topMargin: -20
         Layout.fillWidth: true
-        text: DateTime.longDate
-        color: clockColumn.colText
+        text: clockColumn.locked ? DateTime.clock.date.toLocaleDateString(Qt.locale(), Locale.LongFormat) : DateTime.longDate
+        font.pixelSize: clockColumn.locked ? 28 : 20
+        font.weight: clockColumn.locked ? 500 : 350
+        color: clockColumn.locked ? Appearance.colors.colPrimary : clockColumn.colText
         horizontalAlignment: clockColumn.textHorizontalAlignment
     }
 
