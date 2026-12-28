@@ -169,7 +169,7 @@ Singleton {
 			root.list = [...root.list, newNotifObject];
 
             // Popup
-            if (!root.popupInhibited) {
+            if (!root.popupInhibited || (root.silent && notification.urgency === NotificationUrgency.Critical)) { // Low battery or overheating must be seen
                 newNotifObject.popup = true;
                 if (notification.expireTimeout != 0) {
                     newNotifObject.timer = notifTimerComponent.createObject(root, {

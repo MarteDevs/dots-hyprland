@@ -88,7 +88,7 @@ Singleton {
         if (!root.available || !isFullAndCharging) return;
         Quickshell.execDetached([
             "notify-send",
-            Translation.tr("Battery full"),
+            root.percentage < 0.99 ? Translation.tr("Battery at %1%").arg(Math.round(root.percentage * 100)) : Translation.tr("Battery full"),
             Translation.tr("Please unplug the charger"),
             "-a", "Shell",
             "--hint=int:transient:1",

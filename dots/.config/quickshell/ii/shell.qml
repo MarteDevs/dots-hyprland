@@ -27,6 +27,7 @@ ShellRoot {
         Hyprsunset.load()
         FirstRunExperience.load()
         ConflictKiller.load()
+        GameMode.load()
         Cliphist.refresh()
         Wallpapers.load()
         Updates.load()

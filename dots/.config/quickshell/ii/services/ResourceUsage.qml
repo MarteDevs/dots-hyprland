@@ -21,7 +21,22 @@ Singleton {
     property real swapUsedPercentage: swapTotal > 0 ? (swapUsed / swapTotal) : 0
     property real cpuUsage: 0
     property real cpuTemperature: 0 // °C, 0 when there is no known sensor
+    property real cpuTemperatureAverage: 0 // Over about a minute, short peaks are normal
+    property bool overheating: false
     property var previousCpuStats
+
+    onOverheatingChanged: {
+        if (!overheating) return;
+        Quickshell.execDetached([
+            "notify-send",
+            Translation.tr("The processor is very hot"),
+            Translation.tr("%1 °C on average over the last minute. Check that the vents are clear").arg(Math.round(cpuTemperatureAverage)),
+            "-u", "critical",
+            "-a", "Shell",
+            "--hint=int:transient:1",
+        ]);
+        if (Config.options.sounds.battery) Audio.playSystemSound("dialog-warning");
+    }
 
     property string maxAvailableMemoryString: kbToGbString(ResourceUsage.memoryTotal)
     property string maxAvailableSwapString: kbToGbString(ResourceUsage.swapTotal)
@@ -71,6 +86,9 @@ Singleton {
             if (fileCpuTemp.path != "") {
                 fileCpuTemp.reload()
                 cpuTemperature = (Number(fileCpuTemp.text()) || 0) / 1000
+                cpuTemperatureAverage += (cpuTemperature - cpuTemperatureAverage) * Math.min(1, interval / 60000)
+                // Warns once, and again only after it has cooled down
+                overheating = cpuTemperatureAverage >= (overheating ? 85 : 95)
             }
 
             // Parse memory and swap usage
