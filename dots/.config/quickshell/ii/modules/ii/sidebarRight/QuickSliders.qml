@@ -72,9 +72,11 @@ Rectangle {
             active: Config.options.sidebar.quickSliders.showVolume
             sourceComponent: QuickSlider {
                 materialSymbol: "volume_up"
-                value: Audio.sink.audio.volume
+                value: Audio.sink.audio.volume / Audio.maxVolume
+                stopIndicatorValues: Audio.maxVolume > 1 ? [1 / Audio.maxVolume] : [] // Marca del 100 %
+                tooltipContent: `${Math.round(Audio.value * 100)}%`
                 onMoved: {
-                    Audio.sink.audio.volume = value
+                    Audio.sink.audio.volume = value * Audio.maxVolume
                 }
             }
         }

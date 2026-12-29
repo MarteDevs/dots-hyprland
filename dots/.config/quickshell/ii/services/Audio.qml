@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import qs.modules.common
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 /**
@@ -18,6 +19,9 @@ Singleton {
     readonly property real hardMaxValue: 2.00 // People keep joking about setting volume to 5172% so...
     property string audioTheme: Config.options.sounds.theme
     property real value: sink?.audio.volume ?? 0
+    // Por encima de 100 % solo suena limpio si EasyEffects limita los picos (ver boostLimiter)
+    readonly property bool limiterAvailable: Pipewire.nodes.values.some(node => node.name === "easyeffects_sink")
+    readonly property real maxVolume: limiterAvailable ? 1.5 : 1
     
     function friendlyDeviceName(node) {
         return (node.nickname || node.description || Translation.tr("Unknown"));
@@ -60,7 +64,7 @@ Singleton {
     function incrementVolume() {
         const currentVolume = Audio.value;
         const step = currentVolume < 0.1 ? 0.01 : 0.02 || 0.2;
-        Audio.sink.audio.volume = Math.min(1, Audio.sink.audio.volume + step);
+        Audio.sink.audio.volume = Math.min(root.maxVolume, Audio.sink.audio.volume + step);
     }
     
     function decrementVolume() {
@@ -80,6 +84,32 @@ Singleton {
     // Internals
     PwObjectTracker {
         objects: [sink, source]
+    }
+
+    // El volumen se aplica después del limitador de EasyEffects: lo que pasa de 100 % se cortaría.
+    // Se baja el techo del limitador justo lo que sube el volumen, y el pico final queda siempre en -1 dB
+    function applyLimiter() {
+        if (!limiterAvailable) return;
+        if (!boostLimiter.connected) {
+            boostLimiter.connected = true; // Al conectar vuelve a llamar aquí
+            return;
+        }
+        const boostDb = Math.max(0, 60 * Math.log10(Math.max(value, 0.01))); // Volumen cúbico
+        boostLimiter.write(`set_property:output:limiter:0:threshold:${(-1 - boostDb).toFixed(2)}\n`);
+        boostLimiter.flush();
+    }
+    onValueChanged: applyLimiter()
+    onLimiterAvailableChanged: applyLimiter()
+    Socket {
+        id: boostLimiter
+        path: `${Quickshell.env("XDG_RUNTIME_DIR")}/EasyEffectsServer`
+        onConnectionStateChanged: if (connected) root.applyLimiter()
+    }
+    Timer { // Cargar otro ajuste en EasyEffects devuelve el techo a su sitio
+        running: root.limiterAvailable && root.value > 1
+        interval: 2000
+        repeat: true
+        onTriggered: root.applyLimiter()
     }
 
     Connections { // Protection against sudden volume changes
