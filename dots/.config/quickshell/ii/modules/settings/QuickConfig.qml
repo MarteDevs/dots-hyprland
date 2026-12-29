@@ -23,6 +23,18 @@ ContentPage {
         }
     }
 
+    component SaveWallpaperButton: RippleButtonWithIcon {
+        required property string folder // Carpeta de ~/Pictures/Wallpapers
+        enabled: !randomWallProc.running // Aún se está descargando otro
+        Layout.fillWidth: true
+        horizontalPadding: 7
+        materialIcon: "favorite"
+        onClicked: Quickshell.execDetached([`${Directories.scriptPath}/colors/save-wallpaper.sh`, folder])
+        StyledToolTip {
+            text: Translation.tr("Keep the current wallpaper\nRandom ones get overwritten by the next ones")
+        }
+    }
+
     component SmallLightDarkPreferenceButton: RippleButton {
         id: smallLightDarkPreferenceButton
         required property bool dark
@@ -64,8 +76,9 @@ ContentPage {
             Layout.fillWidth: true
 
             Item {
-                implicitWidth: 340
+                implicitWidth: 322 // Deja sitio a los dos botones de guardar
                 implicitHeight: 200
+                Layout.fillHeight: true
                 
                 StyledImage {
                     id: wallpaperPreview
@@ -76,8 +89,8 @@ ContentPage {
                     layer.enabled: true
                     layer.effect: OpacityMask {
                         maskSource: Rectangle {
-                            width: 360
-                            height: 200
+                            width: wallpaperPreview.width
+                            height: wallpaperPreview.height
                             radius: Appearance.rounding.normal
                         }
                     }
@@ -128,6 +141,18 @@ ContentPage {
                     }
                     StyledToolTip {
                         text: Translation.tr("Random osu! seasonal background\nImage is saved to ~/Pictures/Wallpapers")
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+
+                    SaveWallpaperButton {
+                        folder: "dia"
+                        mainText: Translation.tr("Save: day")
+                    }
+                    SaveWallpaperButton {
+                        folder: "noche"
+                        mainText: Translation.tr("Save: night")
                     }
                 }
                 RippleButtonWithIcon {

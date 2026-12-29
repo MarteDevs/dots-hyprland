@@ -38,4 +38,10 @@ Singleton {
         running: root.inhibit
         command: ["systemd-inhibit", "--what=handle-lid-switch", "--who=mantener-activo", "--why=Mantener el sistema activo", "sleep", "infinity"]
     }
+
+    // Mientras se comparte la pantalla no se bloquea, apaga ni suspende por inactividad (hypridle respeta este permiso)
+    Process {
+        running: Privacy.screenSharing
+        command: ["systemd-inhibit", "--what=idle", "--who=compartir-pantalla", "--why=Pantalla compartida", "sleep", "infinity"]
+    }
 }

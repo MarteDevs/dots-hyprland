@@ -78,7 +78,7 @@ Singleton {
     property var filePath: Directories.notificationsPath
     property list<Notif> list: []
     property var popupList: list.filter((notif) => notif.popup);
-    property bool popupInhibited: (GlobalStates?.sidebarRightOpen ?? false) || silent
+    property bool popupInhibited: (GlobalStates?.sidebarRightOpen ?? false) || silent || Privacy.screenSharing // Los demás leerían los mensajes
     property var latestTimeForApp: ({})
     Component {
         id: notifComponent
@@ -169,7 +169,7 @@ Singleton {
 			root.list = [...root.list, newNotifObject];
 
             // Popup
-            if (!root.popupInhibited || (root.silent && notification.urgency === NotificationUrgency.Critical)) { // Low battery or overheating must be seen
+            if (!root.popupInhibited || ((root.silent || Privacy.screenSharing) && notification.urgency === NotificationUrgency.Critical)) { // Low battery or overheating must be seen
                 newNotifObject.popup = true;
                 if (notification.expireTimeout != 0) {
                     newNotifObject.timer = notifTimerComponent.createObject(root, {
@@ -178,6 +178,8 @@ Singleton {
                     });
                 }
                 root.unread++;
+            } else if (Privacy.screenSharing && !root.silent) {
+                root.unread++; // Queda contado en la campana
             }
             root.notify(newNotifObject);
             // console.log(notifToString(newNotifObject));
