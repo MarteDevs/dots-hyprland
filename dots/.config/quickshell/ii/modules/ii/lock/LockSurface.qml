@@ -463,8 +463,8 @@ MouseArea {
                 padding: 18
                 iconSize: 40
                 text: confirmDialog.reboot ? "restart_alt" : "power_settings_new"
-                color: confirmDialog.reboot ? Appearance.colors.colPrimaryContainer : Appearance.colors.colErrorContainer
-                colSymbol: confirmDialog.reboot ? Appearance.colors.colOnPrimaryContainer : Appearance.colors.colOnErrorContainer
+                color: Appearance.colors.colPrimaryContainer
+                colSymbol: Appearance.colors.colOnPrimaryContainer
             }
             WindowDialogTitle {
                 Layout.fillWidth: true
@@ -496,10 +496,10 @@ MouseArea {
                     Layout.fillWidth: true
                     implicitHeight: 48
                     buttonText: confirmDialog.reboot ? Translation.tr("Reboot") : Translation.tr("Shut down")
-                    colBackground: confirmDialog.reboot ? Appearance.colors.colPrimary : Appearance.colors.colError
-                    colBackgroundHover: confirmDialog.reboot ? Appearance.colors.colPrimaryHover : Appearance.colors.colErrorHover
-                    colRipple: confirmDialog.reboot ? Appearance.colors.colPrimaryActive : Appearance.colors.colErrorActive
-                    colEnabled: confirmDialog.reboot ? Appearance.colors.colOnPrimary : Appearance.colors.colOnError
+                    colBackground: Appearance.colors.colPrimary
+                    colBackgroundHover: Appearance.colors.colPrimaryHover
+                    colRipple: Appearance.colors.colPrimaryActive
+                    colEnabled: Appearance.colors.colOnPrimary
                     onClicked: {
                         const action = root.confirmAction;
                         confirmDialog.dismiss();
