@@ -23,10 +23,11 @@ MouseArea {
     property bool active: false
     property bool showInputField: active || context.currentText.length > 0
     readonly property bool requirePasswordToPower: Config.options.lock.security.requirePasswordToPower
+    property var confirmAction: null // Power action waiting for a yes or no
 
     // Force focus on entry
     function forceFieldFocus() {
-        passwordBox.forceActiveFocus();
+        (confirmLoader.item ?? passwordBox).forceActiveFocus();
     }
     Connections {
         target: context
@@ -440,6 +441,75 @@ MouseArea {
         }
     }
 
+    // "Are you sure?" before powering off or rebooting without a password
+    Loader {
+        id: confirmLoader
+        anchors.fill: parent
+        active: root.confirmAction !== null
+        onActiveChanged: root.forceFieldFocus()
+        // Enter does nothing on purpose: after a stray click, typing the password must not power off
+        Keys.onPressed: event => event.accepted = true
+
+        sourceComponent: WindowDialog {
+            id: confirmDialog
+            readonly property bool reboot: root.confirmAction === LockContext.ActionEnum.Reboot
+            radius: 0
+            onDismiss: root.confirmAction = null
+            Component.onCompleted: show = true
+
+            MaterialShapeWrappedMaterialSymbol {
+                Layout.alignment: Qt.AlignHCenter
+                shape: MaterialShape.Shape.Cookie9Sided
+                padding: 18
+                iconSize: 40
+                text: confirmDialog.reboot ? "restart_alt" : "power_settings_new"
+                color: confirmDialog.reboot ? Appearance.colors.colPrimaryContainer : Appearance.colors.colErrorContainer
+                colSymbol: confirmDialog.reboot ? Appearance.colors.colOnPrimaryContainer : Appearance.colors.colOnErrorContainer
+            }
+            WindowDialogTitle {
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                text: confirmDialog.reboot ? Translation.tr("Reboot the computer?") : Translation.tr("Shut down the computer?")
+            }
+            WindowDialogParagraph {
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                text: Translation.tr("All windows will be closed and unsaved work may be lost.")
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: 8
+                uniformCellSizes: true
+                spacing: 8
+
+                DialogButton {
+                    Layout.fillWidth: true
+                    implicitHeight: 48
+                    buttonText: Translation.tr("Cancel")
+                    colBackground: Appearance.colors.colSecondaryContainer
+                    colBackgroundHover: Appearance.colors.colSecondaryContainerHover
+                    colRipple: Appearance.colors.colSecondaryContainerActive
+                    colEnabled: Appearance.colors.colOnSecondaryContainer
+                    onClicked: confirmDialog.dismiss()
+                }
+                DialogButton {
+                    Layout.fillWidth: true
+                    implicitHeight: 48
+                    buttonText: confirmDialog.reboot ? Translation.tr("Reboot") : Translation.tr("Shut down")
+                    colBackground: confirmDialog.reboot ? Appearance.colors.colPrimary : Appearance.colors.colError
+                    colBackgroundHover: confirmDialog.reboot ? Appearance.colors.colPrimaryHover : Appearance.colors.colErrorHover
+                    colRipple: confirmDialog.reboot ? Appearance.colors.colPrimaryActive : Appearance.colors.colErrorActive
+                    colEnabled: confirmDialog.reboot ? Appearance.colors.colOnPrimary : Appearance.colors.colOnError
+                    onClicked: {
+                        const action = root.confirmAction;
+                        confirmDialog.dismiss();
+                        root.context.unlocked(action);
+                    }
+                }
+            }
+        }
+    }
+
     component PasswordGuardedIconToolbarButton: IconToolbarButton {
         id: guardedBtn
         required property var targetAction
@@ -448,7 +518,7 @@ MouseArea {
 
         onClicked: {
             if (!root.requirePasswordToPower) {
-                root.context.unlocked(guardedBtn.targetAction);
+                root.confirmAction = guardedBtn.targetAction;
                 return;
             }
             if (root.context.targetAction === guardedBtn.targetAction) {

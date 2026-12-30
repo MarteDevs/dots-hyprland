@@ -771,5 +771,8 @@
   "Claude usage": "Uso de Claude",
   "Week": "Semana",
   "Resets %1": "Renueva %1",
-  "No data yet": "Aún sin datos"
+  "No data yet": "Aún sin datos",
+  "Shut down the computer?": "¿Apagar el equipo?",
+  "Reboot the computer?": "¿Reiniciar el equipo?",
+  "All windows will be closed and unsaved work may be lost.": "Se cerrarán todas las ventanas y puede perderse lo que no hayas guardado."
 }
